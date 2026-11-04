@@ -1,0 +1,35 @@
+# Dependencies & Vendor
+/cargotrace-laravel/cargotrace/vendor/
+/cargotrace-laravel/cargotrace/node_modules/
+/vendor/
+/node_modules/
+
+# Environment and sensitive keys
+.env
+.env.*
+!.env.example
+*.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# SQLite local databases & test databases
+*.sqlite-journal
+
+# Storage & Cache
+/cargotrace-laravel/cargotrace/storage/*.key
+/cargotrace-laravel/cargotrace/storage/pail
+/cargotrace-laravel/cargotrace/storage/logs/*.log
+/cargotrace-laravel/cargotrace/storage/framework/cache/data/*
+/cargotrace-laravel/cargotrace/storage/framework/sessions/*
+/cargotrace-laravel/cargotrace/storage/framework/views/*
+/.phpunit.cache
+
+# Scratch files
+scratch/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
