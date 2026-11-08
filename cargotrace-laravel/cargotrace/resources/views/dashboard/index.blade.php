@@ -190,7 +190,7 @@
 <!-- Middle Row 1: Charts (Status & Delay Rate) -->
 <div class="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
     <!-- 1. Shipments by Status (Col-span 7) -->
-    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm lg:col-span-7 flex flex-col justify-between">
+    <div id="chart-status-card" class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm lg:col-span-7 flex flex-col justify-between">
         <div>
             <h2 id="chart-status-title" class="text-sm font-bold text-slate-900">Shipments by Status</h2>
             <p id="chart-status-desc" class="text-[11px] text-slate-400">Overview across active operational lifecycle statuses</p>
@@ -215,7 +215,7 @@
     </div>
 
     <!-- 2. Delay Rate by Carrier (Col-span 5) -->
-    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm lg:col-span-5 flex flex-col justify-between">
+    <div id="chart-carrier-card" class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm lg:col-span-5 flex flex-col justify-between">
         <div>
             <h2 id="carrier-chart-title" class="text-sm font-bold text-slate-900">Delay Rate by Carrier</h2>
             <p id="carrier-chart-desc" class="text-[11px] text-slate-400">Persentase keterlambatan per maskapai logistik dari database</p>
@@ -295,11 +295,11 @@
             <thead class="bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <tr>
                     <th class="px-6 py-3">Shipment No.</th>
-                    <th class="px-6 py-3">Customer</th>
+                    <th class="px-6 py-3 col-customer">Customer</th>
                     <th class="px-6 py-3">Carrier</th>
                     <th class="px-6 py-3">Route (Origin ➔ Dest)</th>
                     <th class="px-6 py-3">ETA</th>
-                    <th class="px-6 py-3">Status</th>
+                    <th class="px-6 py-3 col-status">Status</th>
                 </tr>
             </thead>
             <tbody id="recent-shipments-tbody" class="divide-y divide-slate-100 text-xs text-slate-600">
@@ -338,8 +338,11 @@ function renderTable(rows) {
     if (!tbody) return;
     activeShipmentRows = rows || [];
 
+    const currentUser = CargoTraceApi.getUser();
+    const isCustomer = currentUser && currentUser.role && currentUser.role.toLowerCase() === 'customer';
+
     if (!rows || rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada riwayat pengiriman kargo dalam sistem.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isCustomer ? 5 : 6}" class="px-6 py-8 text-center text-slate-400">Belum ada riwayat pengiriman kargo dalam sistem.</td></tr>`;
         return;
     }
 
@@ -348,7 +351,7 @@ function renderTable(rows) {
             <td class="px-6 py-3 font-bold text-cyan-700 hover:underline">
                 <a href="/shipments/${s.id}">📦 ${s.shipment_number}</a>
             </td>
-            <td class="px-6 py-3 text-slate-700 font-medium">${s.customer?.name || '—'}</td>
+            ${isCustomer ? '' : `<td class="px-6 py-3 text-slate-700 font-medium col-customer">${s.customer?.name || '—'}</td>`}
             <td class="px-6 py-3 text-slate-700">${s.carrier?.name || '—'}</td>
             <td class="px-6 py-3 text-slate-600">
                 [${s.origin?.code || 'PORT'}] ${s.origin?.city || '—'} ➔ [${s.destination?.code || 'PORT'}] ${s.destination?.city || '—'}
@@ -357,7 +360,11 @@ function renderTable(rows) {
                 ${s.estimated_arrival ? new Date(s.estimated_arrival).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : (s.expected_arrival ? new Date(s.expected_arrival).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '—')}
             </td>
             <td class="px-6 py-3">
-                ${statusBadgeHtml(s.current_status, s.is_delayed)}
+                ${isCustomer ? (
+                    s.is_delayed
+                        ? '<span class="inline-block rounded px-2.5 py-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200">SLA DELAY</span>'
+                        : '<span class="inline-block rounded px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">ON TIME</span>'
+                ) : statusBadgeHtml(s.current_status, s.is_delayed)}
             </td>
         </tr>
     `).join('');
@@ -607,10 +614,28 @@ async function loadDashboard() {
         document.getElementById('summary-badge-label').textContent = 'Operasional Kargo';
     } else if (role === 'customer') {
         if (bTitle) bTitle.textContent = 'My Cargo Dashboard (Customer)';
-        if (bDesc) bDesc.textContent = 'Pemantauan status pengiriman kargo dan estimasi kedatangan milik akun Anda.';
+        if (bDesc) bDesc.textContent = 'Pemantauan jadwal dan estimasi kedatangan (ETA) kargo maritim milik akun Anda.';
         if (bBadge) bBadge.textContent = 'Kargo Saya';
-        document.getElementById('kpi-1-label').textContent = 'My Shipments';
+        document.getElementById('kpi-1-label').textContent = 'Total Kargo Anda';
+        document.getElementById('kpi-2-label').textContent = 'Ketepatan Waktu (SLA)';
+        document.getElementById('kpi-3-label').textContent = 'Maskapai Rekanan';
+        document.getElementById('kpi-4-label').textContent = 'SLA Delay Rate';
+        document.getElementById('kpi-5-label').textContent = 'Pemberitahuan Khusus';
         document.getElementById('summary-badge-label').textContent = 'Total Kargo Anda';
+
+        // Sembunyikan kolom Customer & sesuaikan kolom Status menjadi SLA Status
+        document.querySelectorAll('.col-customer').forEach(el => el.classList.add('hidden'));
+        const colStatus = document.querySelector('.col-status');
+        if (colStatus) colStatus.textContent = 'SLA Status';
+
+        // Sembunyikan card status operasional untuk customer
+        const statusChartCard = document.getElementById('chart-status-card');
+        const carrierChartCard = document.getElementById('chart-carrier-card');
+        if (statusChartCard) statusChartCard.classList.add('hidden');
+        if (carrierChartCard) {
+            carrierChartCard.classList.remove('lg:col-span-5');
+            carrierChartCard.classList.add('lg:col-span-12');
+        }
     } else {
         if (bTitle) bTitle.textContent = 'Global Fleet Administration (Admin)';
         if (bDesc) bDesc.textContent = 'Pemantauan dan administrasi seluruh rantai pasok global dan maskapai internasional.';
@@ -623,20 +648,33 @@ async function loadDashboard() {
         const liveData = await CargoTraceApi.get('/dashboard/summary');
         if (!liveData) return;
 
-        // Card 1: If operator show operational shipments, else total shipments
-        const card1Value = role === 'operator' ? liveData.operational_shipments : liveData.total_shipments;
-        document.getElementById('kpi-1-val').textContent = card1Value;
-        document.getElementById('kpi-2-val').textContent = liveData.in_transit;
-        document.getElementById('kpi-3-val').textContent = liveData.delivered;
-        document.getElementById('kpi-4-val').textContent = liveData.delayed;
-        document.getElementById('kpi-5-val').textContent = liveData.open_exceptions;
+        // KPI Cards population based on role
+        if (role === 'customer') {
+            document.getElementById('kpi-1-val').textContent = liveData.total_shipments;
+            document.getElementById('kpi-2-val').textContent = `${liveData.on_time_delivery_rate}%`;
+            document.getElementById('kpi-3-val').textContent = Object.keys(liveData.shipments_by_carrier || {}).length;
+            document.getElementById('kpi-4-val').textContent = `${liveData.delay_rate}%`;
+            document.getElementById('kpi-5-val').textContent = liveData.open_exceptions;
 
-        document.getElementById('summary-total-badge').textContent = card1Value;
-        document.getElementById('avg-delay-rate').textContent = `${liveData.delay_rate}%`;
+            document.getElementById('summary-total-badge').textContent = liveData.total_shipments;
+            document.getElementById('avg-delay-rate').textContent = `${liveData.delay_rate}%`;
 
-        // Render Status Chart & Carrier Donut Chart from live API data
-        initStatusChart(liveData.shipments_by_status);
-        initDelayRateChart(liveData.delay_rate_by_carrier, liveData.delay_rate);
+            initDelayRateChart(liveData.delay_rate_by_carrier, liveData.delay_rate);
+        } else {
+            const card1Value = role === 'operator' ? liveData.operational_shipments : liveData.total_shipments;
+            document.getElementById('kpi-1-val').textContent = card1Value;
+            document.getElementById('kpi-2-val').textContent = liveData.in_transit;
+            document.getElementById('kpi-3-val').textContent = liveData.delivered;
+            document.getElementById('kpi-4-val').textContent = liveData.delayed;
+            document.getElementById('kpi-5-val').textContent = liveData.open_exceptions;
+
+            document.getElementById('summary-total-badge').textContent = card1Value;
+            document.getElementById('avg-delay-rate').textContent = `${liveData.delay_rate}%`;
+
+            // Render Status Chart & Carrier Donut Chart from live API data
+            initStatusChart(liveData.shipments_by_status);
+            initDelayRateChart(liveData.delay_rate_by_carrier, liveData.delay_rate);
+        }
 
         // Render Recent Shipments Table from live API
         const recentList = liveData.recent_shipments?.data || liveData.recent_shipments || [];
@@ -653,16 +691,33 @@ async function loadDashboard() {
 // Export CSV handler
 document.getElementById('export-btn').addEventListener('click', () => {
     if (!activeShipmentRows.length) return;
-    const header = ['Shipment No.', 'Customer', 'Carrier', 'Origin', 'Destination', 'ETA', 'Status'];
-    const lines = activeShipmentRows.map(s => [
-        s.shipment_number,
-        s.customer?.name || '',
-        s.carrier?.name || '',
-        s.origin?.city || '',
-        s.destination?.city || '',
-        s.estimated_arrival ? s.estimated_arrival.substring(0, 10) : (s.expected_arrival ? s.expected_arrival.substring(0, 10) : ''),
-        s.is_delayed ? 'DELAYED' : (s.current_status || 'IN_TRANSIT')
-    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    const isCustomer = role === 'customer';
+    const header = isCustomer
+        ? ['Shipment No.', 'Carrier', 'Origin', 'Destination', 'ETA', 'SLA Status']
+        : ['Shipment No.', 'Customer', 'Carrier', 'Origin', 'Destination', 'ETA', 'Status'];
+
+    const lines = activeShipmentRows.map(s => {
+        const eta = s.estimated_arrival ? s.estimated_arrival.substring(0, 10) : (s.expected_arrival ? s.expected_arrival.substring(0, 10) : '');
+        if (isCustomer) {
+            return [
+                s.shipment_number,
+                s.carrier?.name || '',
+                s.origin?.city || '',
+                s.destination?.city || '',
+                eta,
+                s.is_delayed ? 'SLA DELAY' : 'ON TIME'
+            ];
+        }
+        return [
+            s.shipment_number,
+            s.customer?.name || '',
+            s.carrier?.name || '',
+            s.origin?.city || '',
+            s.destination?.city || '',
+            eta,
+            s.is_delayed ? 'DELAYED' : (s.current_status || 'IN_TRANSIT')
+        ];
+    }).map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
     const csv = [header.join(','), ...lines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');

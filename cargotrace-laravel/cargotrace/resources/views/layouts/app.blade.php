@@ -266,7 +266,7 @@
         const ALL_NAV_ITEMS = [
             { href: '/dashboard', label: 'Dashboard', icon: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', roles: ['admin', 'operator', 'customer'] },
             { href: '/shipments', label: 'Shipments', customerLabel: 'My Shipments', icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>', roles: ['admin', 'operator', 'customer'] },
-            { href: '/tracking', label: 'Tracking', customerLabel: 'Track Cargo', icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>', roles: ['admin', 'operator', 'customer'] },
+            { href: '/tracking', label: 'Tracking', icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>', roles: ['admin', 'operator'] },
             { href: '/exceptions', label: 'Exceptions', icon: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>', roles: ['admin', 'operator'] },
             { href: '/carriers', label: 'Carriers', icon: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', roles: ['admin'] },
             { href: '/users', label: 'User & Config', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', roles: ['admin'] },
@@ -283,6 +283,7 @@
             '/carriers': ['admin'],
             '/reports': ['admin'],
             '/exceptions': ['operator', 'admin'],
+            '/tracking': ['operator', 'admin'],
             '/shipments/create': ['admin', 'operator'],
         };
 
@@ -317,7 +318,7 @@
                                 <ul class="list-disc list-inside space-y-1.5 text-slate-600">
                                     <li><strong>Administrator:</strong> Kelola user, carrier, lokasi, audit log, serta seluruh shipment & dashboard.</li>
                                     <li><strong>Logistics Operator:</strong> Buat & perbarui shipment, tambah tracking event, kelola exception, dan shipment operasional.</li>
-                                    <li><strong>Customer:</strong> Hanya melihat shipment miliknya, status/ETA/timeline, route peta, serta notifikasi kargo miliknya.</li>
+                                    <li><strong>Customer:</strong> Hanya melihat data kargo miliknya (rute asal-tujuan, manifest muatan, dan estimasi jadwal tiba/ETA). Riwayat perjalanan operasional dan status teknis kargo disembunyikan sesuai kebijakan privasi.</li>
                                 </ul>
                             </div>
                             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">

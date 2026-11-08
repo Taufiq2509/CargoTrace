@@ -269,9 +269,11 @@ function initMap(origin, destination, shipment) {
         const midLng = (bounds[0][1] + bounds[1][1]) / 2;
         const midCoord = [midLat, midLng];
 
+        const isCustomer = user && user.role === 'customer';
+        const popupStatus = isCustomer ? 'Jalur Pelayaran Internasional' : `Status: ${isDelayed ? 'DELAYED' : 'IN TRANSIT'}`;
         vesselMarker = L.marker(midCoord, { icon: createVesselIcon(shipment?.carrier?.name || 'Vessel', isDelayed) })
             .addTo(map)
-            .bindPopup(`🚢 <b>Kapal Kargo:</b> ${shipment?.carrier?.name || 'Ocean Carrier'}<br>Status: ${isDelayed ? 'DELAYED' : 'IN TRANSIT'}`);
+            .bindPopup(`🚢 <b>Kapal Kargo:</b> ${shipment?.carrier?.name || 'Ocean Carrier'}<br>${popupStatus}`);
 
         routeLine = L.polyline([bounds[0], midCoord, bounds[1]], {
             color: isDelayed ? '#EF4444' : '#0284C7',
@@ -304,19 +306,24 @@ async function loadShipment() {
 
     document.getElementById('shipment-title').textContent = s.shipment_number;
     
-    // Status Badge
+    // Status Badge (Disembunyikan untuk Customer)
     const badgeEl = document.getElementById('shipment-status-badge');
-    const colors = {
-        CREATED: 'bg-slate-100 text-slate-700',
-        BOOKED: 'bg-blue-100 text-blue-700',
-        PICKED_UP: 'bg-indigo-100 text-indigo-700',
-        IN_TRANSIT: 'bg-amber-100 text-amber-700',
-        DELIVERED: 'bg-emerald-100 text-emerald-700',
-        CANCELLED: 'bg-rose-100 text-rose-700',
-    };
-    badgeEl.className = `rounded-md px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${colors[s.current_status] || 'bg-slate-100'}`;
-    badgeEl.textContent = s.current_status;
-    badgeEl.classList.remove('hidden');
+    const isCustomer = user && user.role === 'customer';
+    if (!isCustomer && s.current_status) {
+        const colors = {
+            CREATED: 'bg-slate-100 text-slate-700',
+            BOOKED: 'bg-blue-100 text-blue-700',
+            PICKED_UP: 'bg-indigo-100 text-indigo-700',
+            IN_TRANSIT: 'bg-amber-100 text-amber-700',
+            DELIVERED: 'bg-emerald-100 text-emerald-700',
+            CANCELLED: 'bg-rose-100 text-rose-700',
+        };
+        badgeEl.className = `rounded-md px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${colors[s.current_status] || 'bg-slate-100'}`;
+        badgeEl.textContent = s.current_status;
+        badgeEl.classList.remove('hidden');
+    } else {
+        badgeEl.classList.add('hidden');
+    }
 
     document.getElementById('shipment-route').textContent = `⚓ [${s.origin.code}] ${s.origin.name} ➔ ⚓ [${s.destination.code}] ${s.destination.name} · 🚢 Carrier: ${s.carrier.name}`;
 
@@ -413,6 +420,23 @@ async function transitionStatus(status) {
 }
 
 async function loadTimeline() {
+    if (user && user.role === 'customer') {
+        const timelineEl = document.getElementById('timeline');
+        timelineEl.classList.remove('border-l', 'border-slate-200', 'ml-3', 'pl-4');
+        timelineEl.innerHTML = `
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-5 text-center space-y-2">
+                <div class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <h4 class="text-xs font-bold text-slate-800">Riwayat Perjalanan & Status Operasional Internal</h4>
+                <p class="text-[11px] text-slate-500 max-w-md mx-auto">
+                    Status operasional dan riwayat pergerakan kargo maritim dikelola secara internal oleh operator pelayaran. Pelanggan dapat memantau rute pelabuhan asal, tujuan, estimasi kedatangan (ETA), dan rincian manifest barang pada halaman ini.
+                </p>
+            </div>
+        `;
+        return [];
+    }
+
     const res = await CargoTraceApi.get(`/shipments/${shipmentId}/tracking`);
     const events = res.data || [];
 

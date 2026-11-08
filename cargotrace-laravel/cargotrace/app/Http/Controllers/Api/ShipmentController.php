@@ -40,7 +40,7 @@ class ShipmentController extends Controller
             $query->where('shipment_number', 'like', "%{$search}%");
         }
 
-        if ($status = $request->query('status')) {
+        if (!$user->isCustomer() && ($status = $request->query('status'))) {
             $query->where('current_status', $status);
         }
 

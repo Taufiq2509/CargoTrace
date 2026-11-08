@@ -29,7 +29,8 @@ class ShipmentResource extends JsonResource
             'expected_departure' => $this->expected_departure,
             'expected_arrival' => $this->expected_arrival,
             'estimated_arrival' => $this->estimated_arrival,
-            'current_status' => $this->current_status,
+            // Sesuai aturan: Customer tidak mengetahui status operasional kargo
+            'current_status' => $request->user()?->isCustomer() ? null : $this->current_status,
             'is_delayed' => (bool) $this->is_delayed,
             'delay_minutes' => $this->delay_minutes,
             'delay_severity' => $this->delay_severity,

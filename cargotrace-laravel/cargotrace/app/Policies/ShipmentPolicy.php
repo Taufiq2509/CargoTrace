@@ -32,6 +32,12 @@ class ShipmentPolicy
         return $user->role === User::ROLE_ADMIN;
     }
 
+    /** Customer dilarang mengetahui riwayat perjalanan terbaru operasional kargo. */
+    public function viewTracking(User $user, Shipment $shipment): bool
+    {
+        return in_array($user->role, [User::ROLE_ADMIN, User::ROLE_OPERATOR], true);
+    }
+
     public function addTracking(User $user, Shipment $shipment): bool
     {
         return in_array($user->role, [User::ROLE_ADMIN, User::ROLE_OPERATOR], true);

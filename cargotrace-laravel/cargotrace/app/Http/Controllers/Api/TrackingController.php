@@ -13,10 +13,10 @@ class TrackingController extends Controller
 {
     public function __construct(private readonly TrackingService $trackingService) {}
 
-    /** GET /api/shipments/{id}/tracking — full chronological timeline. */
+    /** GET /api/shipments/{id}/tracking — full chronological timeline (Operator & Admin only). */
     public function index(Request $request, Shipment $shipment)
     {
-        $this->authorize('view', $shipment);
+        $this->authorize('viewTracking', $shipment);
 
         return TrackingEventResource::collection($this->trackingService->timeline($shipment));
     }

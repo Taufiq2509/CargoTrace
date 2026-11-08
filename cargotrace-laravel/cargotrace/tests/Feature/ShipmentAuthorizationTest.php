@@ -81,3 +81,34 @@ test('only admin can access audit logs and user management', function () {
     $this->actingAs($admin)->getJson('/api/users')->assertOk();
 });
 
+test('customer cannot access shipment tracking timeline or operational status', function () {
+    $customer = User::factory()->customer()->create();
+    $operator = User::factory()->operator()->create();
+    $admin = User::factory()->admin()->create();
+
+    $shipment = Shipment::factory()->for($customer, 'customer')
+        ->for($this->carrier)->for($this->origin, 'origin')->for($this->destination, 'destination')
+        ->for($admin, 'creator')->create(['current_status' => Shipment::STATUS_IN_TRANSIT]);
+
+    // Customer gets 403 when requesting tracking events
+    $this->actingAs($customer)->getJson("/api/shipments/{$shipment->id}/tracking")
+        ->assertForbidden();
+
+    // Operator and Admin can access tracking events
+    $this->actingAs($operator)->getJson("/api/shipments/{$shipment->id}/tracking")
+        ->assertOk();
+    $this->actingAs($admin)->getJson("/api/shipments/{$shipment->id}/tracking")
+        ->assertOk();
+
+    // Customer does not receive operational status in shipment resource
+    $customerShipmentRes = $this->actingAs($customer)->getJson("/api/shipments/{$shipment->id}")
+        ->assertOk();
+    expect($customerShipmentRes->json('data.current_status'))->toBeNull();
+
+    // Operator and Admin receive operational status
+    $operatorShipmentRes = $this->actingAs($operator)->getJson("/api/shipments/{$shipment->id}")
+        ->assertOk();
+    expect($operatorShipmentRes->json('data.current_status'))->toBe(Shipment::STATUS_IN_TRANSIT);
+});
+
+

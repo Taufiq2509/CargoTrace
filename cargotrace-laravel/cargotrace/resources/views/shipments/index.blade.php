@@ -37,7 +37,7 @@
         </div>
 
         <!-- Status Filter -->
-        <div>
+        <div id="status-filter-wrapper">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status Pengiriman</label>
             <select id="f-status" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
                 <option value="">Semua Status</option>
@@ -124,7 +124,9 @@ const pageDesc = document.getElementById('shipments-page-desc');
 
 if (role === 'customer') {
     if (pageTitle) pageTitle.textContent = 'My Shipments (Pengiriman Kargo Saya)';
-    if (pageDesc) pageDesc.textContent = 'Daftar pengiriman kargo milik akun Anda dengan status perjalanan, estimasi tiba (ETA), dan rute laut.';
+    if (pageDesc) pageDesc.textContent = 'Daftar pengiriman kargo milik akun Anda dengan rute pelabuhan, estimasi tiba (ETA), dan rincian muatan komoditas.';
+    const statusWrap = document.getElementById('status-filter-wrapper');
+    if (statusWrap) statusWrap.classList.add('hidden');
 } else if (role === 'operator') {
     if (pageTitle) pageTitle.textContent = 'Operational Shipments (Pengiriman Operasional)';
     if (pageDesc) pageDesc.textContent = 'Kelola pengiriman operasional, perbarui status kargo, dan rekam riwayat tracking perjalanan.';
@@ -213,63 +215,121 @@ async function loadShipments(page = 1) {
         const shipments = res.data || [];
         const meta = res.meta || {};
 
-        const rows = shipments.map(s => `
-            <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
-                <td class="px-5 py-3.5 text-xs font-bold">
-                    <a class="text-cyan-700 hover:text-cyan-900 hover:underline flex items-center gap-1.5" href="/shipments/${s.id}">
-                        <span>📦</span>
-                        <span>${s.shipment_number}</span>
-                    </a>
-                </td>
-                <td class="px-5 py-3.5 text-xs text-slate-700 font-medium">${s.customer ? s.customer.name : '—'}</td>
-                <td class="px-5 py-3.5 text-xs text-slate-600">
-                    <span class="font-bold text-slate-800">[${s.origin?.code || 'PORT'}]</span> ${s.origin?.city || '—'}
-                    <span class="text-slate-400 mx-1">➔</span>
-                    <span class="font-bold text-slate-800">[${s.destination?.code || 'PORT'}]</span> ${s.destination?.city || '—'}
-                </td>
-                <td class="px-5 py-3.5 text-xs text-slate-700">${s.carrier ? s.carrier.name : '—'}</td>
-                <td class="px-5 py-3.5">${statusBadge(s.current_status)}</td>
-                <td class="px-5 py-3.5 text-xs">
-                    ${s.is_delayed
-                        ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-                            ⚠️ Delayed (${s.delay_severity || 'HIGH'})
-                           </span>`
-                        : `<span class="inline-flex items-center gap-1 font-medium text-emerald-600">
-                            ✓ On Time
-                           </span>`
-                    }
-                </td>
-                <td class="px-5 py-3.5 text-xs text-slate-500 font-mono">
-                    ${s.open_exceptions_count > 0
-                        ? `<span class="font-bold text-rose-600">${s.open_exceptions_count} Open</span>`
-                        : `<span class="text-slate-400">0</span>`}
-                </td>
-                <td class="px-5 py-3.5 text-right text-xs">
-                    <a href="/shipments/${s.id}" class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-medium transition-colors">
-                        Details →
-                    </a>
-                </td>
-            </tr>
-        `).join('');
+        let tableHtml = '';
 
-        document.getElementById('shipments-table').innerHTML = `
-            <table class="w-full min-w-[850px] text-left">
-                <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <tr>
-                        <th class="px-5 py-3">Shipment #</th>
-                        <th class="px-5 py-3">Customer</th>
-                        <th class="px-5 py-3">Route (Origin ➔ Dest)</th>
-                        <th class="px-5 py-3">Carrier</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">SLA Status</th>
-                        <th class="px-5 py-3">Exceptions</th>
-                        <th class="px-5 py-3 text-right">Action</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">Tidak ada data kargo yang sesuai dengan filter.</td></tr>'}</tbody>
-            </table>
-        `;
+        if (role === 'customer') {
+            const rows = shipments.map(s => `
+                <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5 text-xs font-bold">
+                        <a class="text-cyan-700 hover:text-cyan-900 hover:underline flex items-center gap-1.5" href="/shipments/${s.id}">
+                            <span>📦</span>
+                            <span>${s.shipment_number}</span>
+                        </a>
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-600">
+                        <span class="font-bold text-slate-800">[${s.origin?.code || 'PORT'}]</span> ${s.origin?.city || '—'}
+                        <span class="text-slate-400 mx-1">➔</span>
+                        <span class="font-bold text-slate-800">[${s.destination?.code || 'PORT'}]</span> ${s.destination?.city || '—'}
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-700">${s.carrier ? s.carrier.name : '—'}</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-700 font-medium">${s.cargo_type || '—'}</td>
+                    <td class="px-5 py-3.5 text-xs">
+                        ${s.is_delayed
+                            ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                                ⚠️ Delayed (${s.delay_severity || 'HIGH'})
+                               </span>`
+                            : `<span class="inline-flex items-center gap-1 font-medium text-emerald-600">
+                                ✓ On Time SLA
+                               </span>`
+                        }
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-700 font-mono">
+                        ${s.estimated_arrival ? new Date(s.estimated_arrival).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : (s.expected_arrival ? new Date(s.expected_arrival).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '—')}
+                    </td>
+                    <td class="px-5 py-3.5 text-right text-xs">
+                        <a href="/shipments/${s.id}" class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-medium transition-colors">
+                            Details →
+                        </a>
+                    </td>
+                </tr>
+            `).join('');
 
+            tableHtml = `
+                <table class="w-full min-w-[750px] text-left">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Shipment #</th>
+                            <th class="px-5 py-3">Route (Origin ➔ Dest)</th>
+                            <th class="px-5 py-3">Carrier</th>
+                            <th class="px-5 py-3">Cargo Type</th>
+                            <th class="px-5 py-3">SLA Status</th>
+                            <th class="px-5 py-3">Estimated Arrival (ETA)</th>
+                            <th class="px-5 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="7" class="p-8 text-center text-slate-400 text-xs">Tidak ada data kargo yang sesuai dengan filter.</td></tr>'}</tbody>
+                </table>
+            `;
+        } else {
+            const rows = shipments.map(s => `
+                <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5 text-xs font-bold">
+                        <a class="text-cyan-700 hover:text-cyan-900 hover:underline flex items-center gap-1.5" href="/shipments/${s.id}">
+                            <span>📦</span>
+                            <span>${s.shipment_number}</span>
+                        </a>
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-700 font-medium">${s.customer ? s.customer.name : '—'}</td>
+                    <td class="px-5 py-3.5 text-xs text-slate-600">
+                        <span class="font-bold text-slate-800">[${s.origin?.code || 'PORT'}]</span> ${s.origin?.city || '—'}
+                        <span class="text-slate-400 mx-1">➔</span>
+                        <span class="font-bold text-slate-800">[${s.destination?.code || 'PORT'}]</span> ${s.destination?.city || '—'}
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-700">${s.carrier ? s.carrier.name : '—'}</td>
+                    <td class="px-5 py-3.5">${statusBadge(s.current_status)}</td>
+                    <td class="px-5 py-3.5 text-xs">
+                        ${s.is_delayed
+                            ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                                ⚠️ Delayed (${s.delay_severity || 'HIGH'})
+                               </span>`
+                            : `<span class="inline-flex items-center gap-1 font-medium text-emerald-600">
+                                ✓ On Time
+                               </span>`
+                        }
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-slate-500 font-mono">
+                        ${s.open_exceptions_count > 0
+                            ? `<span class="font-bold text-rose-600">${s.open_exceptions_count} Open</span>`
+                            : `<span class="text-slate-400">0</span>`}
+                    </td>
+                    <td class="px-5 py-3.5 text-right text-xs">
+                        <a href="/shipments/${s.id}" class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-medium transition-colors">
+                            Details →
+                        </a>
+                    </td>
+                </tr>
+            `).join('');
+
+            tableHtml = `
+                <table class="w-full min-w-[850px] text-left">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Shipment #</th>
+                            <th class="px-5 py-3">Customer</th>
+                            <th class="px-5 py-3">Route (Origin ➔ Dest)</th>
+                            <th class="px-5 py-3">Carrier</th>
+                            <th class="px-5 py-3">Status</th>
+                            <th class="px-5 py-3">SLA Status</th>
+                            <th class="px-5 py-3">Exceptions</th>
+                            <th class="px-5 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">Tidak ada data kargo yang sesuai dengan filter.</td></tr>'}</tbody>
+                </table>
+            `;
+        }
+
+        document.getElementById('shipments-table').innerHTML = tableHtml;
         renderPagination(meta);
     } catch (err) {
         document.getElementById('shipments-table').innerHTML = `<p class="p-6 text-center text-xs text-rose-600">${err.message}</p>`;
