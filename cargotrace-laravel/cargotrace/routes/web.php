@@ -31,5 +31,15 @@ Route::get('/users', fn () => view('users.index'));
 Route::get('/reports', fn () => view('reports.index'));
 Route::get('/notifications', fn () => view('notifications.index'));
 Route::get('/audit-logs', fn () => view('audit-logs.index'));
+Route::get('/weather', fn () => view('weather.index'));
 Route::get('/currency', fn () => view('currency.index'));
-Route::get('/news', fn () => view('news.index'));
+Route::get('/news', function (\App\Services\NewsService $newsService) {
+    $newsData = $newsService->getLatestNews('all', 30);
+    return view('news.index', [
+        'initialNews' => $newsData['news'] ?? [],
+        'formattedDate' => $newsData['formatted_date'] ?? now('Asia/Jakarta')->isoFormat('dddd, D MMMM Y'),
+        'serverTime' => $newsData['server_time'] ?? now('Asia/Jakarta')->toIso8601String(),
+        'hasGnewsKey' => $newsData['has_gnews_key'] ?? false,
+        'newsProvider' => $newsData['provider'] ?? 'Google News Live Feed',
+    ]);
+});

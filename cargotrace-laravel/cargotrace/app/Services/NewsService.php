@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Http;
 class NewsService
 {
     private array $globalImages = [
-        'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1506477331477-33d5d8b3dc85?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1200&q=80', // Mega container ship on ocean
+        'https://images.unsplash.com/photo-1512756290469-ec264b7fbf87?auto=format&fit=crop&w=1200&q=80', // Cargo port harbor & cranes
+        'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80', // Stacks of shipping containers
+        'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80', // Ocean cargo vessel navigating
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80', // Global market index charts
+        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80', // Distribution warehouse logistics
+        'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80', // Semiconductor high tech trade
+        'https://images.unsplash.com/photo-1506477331477-33d5d8b3dc85?auto=format&fit=crop&w=1200&q=80', // Port gantry cranes at sunset
     ];
 
     private array $nationalImages = [
@@ -35,13 +35,114 @@ class NewsService
     {
         try {
             foreach (['all', 'global', 'national'] as $s) {
-                foreach ([10, 15, 20, 25, 30] as $l) {
+                foreach ([10, 15, 20, 25, 30, 50] as $l) {
                     Cache::store('file')->forget("cargotrace_realtime_news_{$s}_{$l}");
                 }
             }
         } catch (\Throwable $e) {
             // ignore
         }
+    }
+
+    /**
+     * Check if a valid GNews API key is configured.
+     */
+    public function getGnewsApiKey(): ?string
+    {
+        $key = config('services.gnews.key') ?: env('GNEWS_API_KEY');
+        $trimmed = trim((string)$key);
+        return !empty($trimmed) ? $trimmed : null;
+    }
+
+    /**
+     * Fetch news directly from GNews API (https://gnews.io).
+     */
+    public function fetchFromGNews(string $query, string $lang = 'en', int $limit = 10, string $scope = 'GLOBAL'): array
+    {
+        $apiKey = $this->getGnewsApiKey();
+        if (!$apiKey) {
+            return [];
+        }
+
+        try {
+            $endpoint = rtrim(config('services.gnews.endpoint', 'https://gnews.io/api/v4'), '/') . '/search';
+            $res = Http::withHeaders([
+                'Accept' => 'application/json',
+                'User-Agent' => 'CargoTrace/1.0',
+            ])->withoutVerifying()->connectTimeout(3)->timeout(5)->get($endpoint, [
+                'q' => $query,
+                'lang' => $lang,
+                'max' => min($limit, 10),
+                'sortby' => 'publishedAt',
+                'apikey' => $apiKey,
+            ]);
+
+            if ($res->successful()) {
+                $data = $res->json();
+                $items = $data['articles'] ?? [];
+                if (!empty($items) && is_array($items)) {
+                    $articles = [];
+                    $idx = 0;
+                    $fallbackImages = ($scope === 'NASIONAL') ? $this->nationalImages : $this->globalImages;
+
+                    foreach ($items as $art) {
+                        $title = trim((string)($art['title'] ?? ''));
+                        if (empty($title)) continue;
+
+                        $link = $art['url'] ?? '#';
+                        $pubDateStr = $art['publishedAt'] ?? null;
+                        $source = $art['source']['name'] ?? ($scope === 'NASIONAL' ? 'Warta Maritim' : 'Global Maritime Wire');
+                        $description = trim((string)($art['description'] ?? ''));
+                        $image = !empty($art['image']) ? $art['image'] : $fallbackImages[$idx % count($fallbackImages)];
+
+                        $pubDate = $pubDateStr ? Carbon::parse($pubDateStr) : Carbon::now();
+                        $timeAgo = $pubDate->diffForHumans();
+                        $category = ($scope === 'NASIONAL') ? $this->detectNationalCategory($title) : $this->detectGlobalCategory($title);
+
+                        $articles[] = [
+                            'id' => ($scope === 'NASIONAL' ? 200 : 1) + $idx,
+                            'title' => html_entity_decode($title),
+                            'scope' => $scope,
+                            'scope_label' => ($scope === 'NASIONAL') ? 'Nasional (Indonesia)' : 'Warta Geopolitik Global',
+                            'category' => $category,
+                            'badge_color' => $this->getCategoryBadgeColor($category),
+                            'image' => $image,
+                            'summary' => $description ?: ($scope === 'NASIONAL'
+                                ? 'Warta strategis maritim dan logistik nasional terkait ketahanan pelabuhan, kedaulatan laut, dan kelancaran ekspor-impor.'
+                                : 'Analisis intelijen geopolitik terkini mengenai stabilitas navigasi laut dan jadwal pelayaran armada kargo internasional.'),
+                            'source' => $source,
+                            'source_url' => $link,
+                            'published_at' => $pubDate->toIso8601String(),
+                            'time_ago' => $timeAgo,
+                            'impact' => $this->detectImpactLevel($title),
+                            'affected_routes' => ($scope === 'NASIONAL')
+                                ? ['Laut Natuna Utara', 'Selat Malaka', 'ALKI I & II', 'Tanjung Priok', 'Belawan']
+                                : $this->detectAffectedRoutes($title),
+                            'content' => [
+                                "Laporan intelijen maritim yang dirilis oleh {$source} melalui GNews API menyoroti dinamika penting pada sektor rantai pasok maritim.",
+                                (!empty($art['content']) ? substr(strip_tags($art['content']), 0, 250) . '...' : "Perkembangan ini berdampak pada perencanaan rute kapal kargo dan estimasi waktu sandar kontainer di pelabuhan tujuan."),
+                                "Pelaku usaha logistik dianjurkan melakukan pemantauan berkala dan mengantisipasi deviasi jadwal pelayaran melalui CargoTrace."
+                            ],
+                            'cargo_impact_analysis' => ($scope === 'NASIONAL')
+                                ? 'Kargo domestik dan ekspor-impor di perairan Indonesia terpantau dalam status navigasi terkontrol.'
+                                : 'Pantau deviasi rute aktual kapal kargo Anda di menu Tracking untuk mengantisipasi potensi penundaan (delay).',
+                            'provider' => 'gnews',
+                        ];
+
+                        $idx++;
+                        if ($idx >= $limit) break;
+                    }
+
+                    if (!empty($articles)) {
+                        return $articles;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silently fallback to Google News RSS
+        }
+
+        return [];
     }
 
     /**
@@ -52,7 +153,7 @@ class NewsService
         return Http::withHeaders([
             'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
             'Accept' => 'application/rss+xml, application/xml, text/xml, */*'
-        ])->withoutVerifying()->timeout(2.5);
+        ])->withoutVerifying()->connectTimeout(3)->timeout(5);
     }
 
     /**
@@ -71,7 +172,7 @@ class NewsService
         }
 
         try {
-            return Cache::store('file')->remember($cacheKey, 180, function () use ($scope, $limit) {
+            return Cache::store('file')->remember($cacheKey, 600, function () use ($scope, $limit) {
                 return $this->buildNewsData($scope, $limit);
             });
         } catch (\Throwable $e) {
@@ -117,10 +218,13 @@ class NewsService
         unset($article);
 
         $articles = array_slice($merged, 0, $limit);
+        $hasGnews = !empty($this->getGnewsApiKey());
 
         return [
             'status' => 'success',
             'scope' => $scope,
+            'provider' => $hasGnews ? 'GNews API (gnews.io)' : 'Google News Live Feed',
+            'has_gnews_key' => $hasGnews,
             'updated_at' => $now->toIso8601String(),
             'server_time' => $now->toIso8601String(),
             'formatted_date' => $now->isoFormat('dddd, D MMMM Y'),
@@ -134,12 +238,25 @@ class NewsService
      */
     public function fetchRealtimeGlobalNews(int $limit = 10): array
     {
+        // 1. Prioritize official GNews API if API key is provided
+        $gnewsArticles = $this->fetchFromGNews(
+            query: '("Red Sea" OR "Suez Canal" OR "Strait of Hormuz" OR "shipping" OR "maritime conflict" OR "trade sanctions" OR "cargo port")',
+            lang: 'en',
+            limit: $limit,
+            scope: 'GLOBAL'
+        );
+
+        if (!empty($gnewsArticles)) {
+            return $gnewsArticles;
+        }
+
+        // 2. Fallback to Google News RSS Wire
         $articles = [];
 
         try {
-            // Google News RSS: Maritime, Shipping, Global Logistics & World Trade (strictly fresh: when:2d)
+            // Google News RSS: Geopolitics & Maritime Choke Points / Sanctions / Strategic Logistics
             $res = $this->getHttpClient()
-                ->get('https://news.google.com/rss/search?q=(maritime+OR+shipping+OR+logistics+OR+trade)+when:2d&hl=en-US&gl=US&ceid=US:en');
+                ->get('https://news.google.com/rss/search?q=("geopolitics"+OR+"Red+Sea"+OR+"Suez+Canal"+OR+"Strait+of+Hormuz"+OR+"trade+sanctions"+OR+"maritime+conflict"+OR+"shipping+disruption")+-nfl+-nba+-nhl+-mlb+-player+-coach&hl=en-US&gl=US&ceid=US:en');
 
             if ($res->successful() && !empty($res->body())) {
                 $xml = @simplexml_load_string($res->body());
@@ -149,7 +266,7 @@ class NewsService
                         $rawTitle = (string)$item->title;
                         $link = (string)$item->link;
                         $pubDateStr = (string)$item->pubDate;
-                        $source = (string)$item->source ?: 'Global Wire';
+                        $source = (string)$item->source ?: 'Global Intelligence Wire';
 
                         // Parse title and publisher: "Title text - Publisher"
                         $cleanTitle = $rawTitle;
@@ -163,28 +280,29 @@ class NewsService
 
                         $pubDate = Carbon::parse($pubDateStr);
                         $timeAgo = $pubDate->diffForHumans();
+                        $category = $this->detectGlobalCategory($cleanTitle);
 
                         $articles[] = [
                             'id' => $idx + 1,
                             'title' => html_entity_decode($cleanTitle),
                             'scope' => 'GLOBAL',
-                            'scope_label' => 'Warta Global',
-                            'category' => $this->detectGlobalCategory($cleanTitle),
-                            'badge_color' => $this->getCategoryBadgeColor($this->detectGlobalCategory($cleanTitle)),
+                            'scope_label' => 'Warta Geopolitik Global',
+                            'category' => $category,
+                            'badge_color' => $this->getCategoryBadgeColor($category),
                             'image' => $this->globalImages[$idx % count($this->globalImages)],
-                            'summary' => 'Liputan eksklusif mengenai dinamika koridor maritim dunia, pergerakan armada kapal kontainer, serta tren perdagangan internasional terkini.',
+                            'summary' => 'Analisis intelijen geopolitik terkini mengenai stabilitas jalur navigasi laut dunia, eskalasi selat strategis internasional, dan dampaknya terhadap jadwal pelayaran armada kargo global.',
                             'source' => $source,
                             'source_url' => $link,
                             'published_at' => $pubDate->toIso8601String(),
                             'time_ago' => $timeAgo,
                             'impact' => $this->detectImpactLevel($cleanTitle),
-                            'affected_routes' => ['Trans-Pasifik', 'Asia-Eropa', 'Global Ocean Lanes'],
+                            'affected_routes' => $this->detectAffectedRoutes($cleanTitle),
                             'content' => [
-                                "Perkembangan mutakhir dilaporkan oleh {$source} terkait eskalasi dan dinamika operasional pada jalur pelayaran komersial internasional.",
-                                "Analis logistik global menggarisbawahi bahwa fluktuasi kapasitas kapal, tarif freight kontainer, dan kepatuhan regulasi lingkungan maritim terus memengaruhi rantai pasok manufaktur lintas benua.",
-                                "Para pelaku usaha disarankan terus memantau jadwal kedatangan (ETA) secara aktif dan mengantisipasi penyesuaian biaya logistik musiman."
+                                "Laporan intelijen maritim yang dirilis oleh {$source} menyoroti meningkatnya risiko geopolitik pada koridor pelayaran komersial internasional.",
+                                "Eskalasi konflik, sanksi perdagangan lintas batas, dan ancaman keamanan selat utama dunia memaksa operator kapal kargo dan aliansi pelayaran internasional melakukan evaluasi ulang terhadap rute pelayaran dan estimasi waktu tiba (ETA).",
+                                "Pelaku usaha logistik diimbau memperhitungkan penyesuaian tarif premi asuransi perang (war risk surcharge) dan mengoptimalkan visibilitas pelacakan kontainer secara real-time melalui platform CargoTrace."
                             ],
-                            'cargo_impact_analysis' => 'Pantau terus deviasi jadwal kapal dan notifikasi exception di sistem CargoTrace untuk memitigasi potensi penundaan (delay) kargo Anda.',
+                            'cargo_impact_analysis' => 'Pantau terus deviasi rute aktual kapal kargo Anda di menu Tracking untuk mengantisipasi potensi penundaan (delay) akibat restriksi geopolitik di koridor maritim internasional.',
                         ];
 
                         $idx++;
@@ -209,12 +327,25 @@ class NewsService
      */
     public function fetchRealtimeNationalNews(int $limit = 10): array
     {
+        // 1. Prioritize official GNews API if API key is provided
+        $gnewsArticles = $this->fetchFromGNews(
+            query: '("Laut Natuna" OR "maritim" OR "ALKI" OR "Selat Malaka" OR "bea cukai" OR "ekspor impor" OR "pelabuhan" OR "kargo")',
+            lang: 'id',
+            limit: $limit,
+            scope: 'NASIONAL'
+        );
+
+        if (!empty($gnewsArticles)) {
+            return $gnewsArticles;
+        }
+
+        // 2. Fallback to Google News RSS Wire
         $articles = [];
 
         try {
-            // Google News RSS: Logistik, Pelabuhan, Ekspor Impor Indonesia (strictly fresh: when:3d)
+            // Google News RSS: Indonesian Maritime Geopolitics, Natuna, ALKI, Trade & Customs
             $res = $this->getHttpClient()
-                ->get('https://news.google.com/rss/search?q=(pelabuhan+OR+logistik+OR+ekspor+impor+OR+bea+cukai)+when:3d&hl=id&gl=ID&ceid=ID:id');
+                ->get('https://news.google.com/rss/search?q=("Laut+Natuna"+OR+"geopolitik+maritim"+OR+"kedaulatan+laut"+OR+"ALKI"+OR+"Selat+Malaka"+OR+"sanksi+perdagangan"+OR+"bea+cukai"+OR+"ekspor+impor")+-sepakbola+-timnas+-liga&hl=id&gl=ID&ceid=ID:id');
 
             if ($res->successful() && !empty($res->body())) {
                 $xml = @simplexml_load_string($res->body());
@@ -237,28 +368,29 @@ class NewsService
 
                         $pubDate = Carbon::parse($pubDateStr);
                         $timeAgo = $pubDate->diffForHumans();
+                        $category = $this->detectNationalCategory($cleanTitle);
 
                         $articles[] = [
                             'id' => 100 + $idx,
                             'title' => html_entity_decode($cleanTitle),
                             'scope' => 'NASIONAL',
                             'scope_label' => 'Nasional (Indonesia)',
-                            'category' => $this->detectNationalCategory($cleanTitle),
-                            'badge_color' => $this->getCategoryBadgeColor($this->detectNationalCategory($cleanTitle)),
+                            'category' => $category,
+                            'badge_color' => $this->getCategoryBadgeColor($category),
                             'image' => $this->nationalImages[$idx % count($this->nationalImages)],
-                            'summary' => 'Warta strategis logistik tanah air: arus peti kemas pelabuhan utama, fasilitas kepabeanan, serta kebijakan ekspor-impor nasional.',
+                            'summary' => 'Warta strategis geopolitik maritim dan kepabeanan tanah air: pengawasan koridor laut kepulauan (ALKI), kedaulatan perairan yurisdiksi, dan ketahanan rantai pasok nasional.',
                             'source' => $source,
                             'source_url' => $link,
                             'published_at' => $pubDate->toIso8601String(),
                             'time_ago' => $timeAgo,
                             'impact' => $this->detectImpactLevel($cleanTitle),
-                            'affected_routes' => ['Tanjung Priok', 'Tanjung Perak', 'Tanjung Emas', 'Belawan', 'Makassar'],
+                            'affected_routes' => ['Laut Natuna Utara', 'Selat Malaka', 'ALKI I & II', 'Tanjung Priok', 'Belawan'],
                             'content' => [
-                                "Kabar terkini bersumber dari {$source} menyoroti langkah penguatan ekosistem logistik maritim dan kelancaran arus barang di pelabuhan utama Indonesia.",
-                                "Peningkatan efisiensi dwell time peti kemas, integrasi sistem kepabeanan digital (CEISA / INSW), serta konektivitas jalur tol laut antarpulau menjadi prioritas guna menurunkan biaya logistik nasional.",
-                                "Eksportir dan importir domestik diimbau memastikan kelengkapan dokumen pabean dan sertifikasi komoditas sebelum kontainer memasuki terminal pelabuhan."
+                                "Kabar strategis yang dihimpun dari {$source} menyoroti kesiapsiagaan patroli maritim nasional dan kelancaran arus barang di pintu gerbang logistik Indonesia.",
+                                "Penguatan pengawasan perairan kepulauan terpadu serta pengintegrasian sistem pertukaran data kepabeanan digital (INSW & CEISA 4.0) menjadi benteng ketahanan logistik perdagangan domestik maupun ekspor-impor.",
+                                "Eksportir dan importir domestik diimbau memastikan legalitas manifes kargo serta dokumen pabean yang akurat sebelum kontainer melintasi koridor yurisdiksi maritim."
                             ],
-                            'cargo_impact_analysis' => 'Kargo domestik dan impor di gerbang pelabuhan nasional beroperasi dengan standar pengawasan terpadu. Periksa menu Master Seaports untuk memantau status operasional pelabuhan terkait.',
+                            'cargo_impact_analysis' => 'Kargo internasional dan domestik di perairan teritorial Indonesia terpantau dalam koridor navigasi aman dengan pengawasan terpadu.',
                         ];
 
                         $idx++;
@@ -281,52 +413,73 @@ class NewsService
     private function detectGlobalCategory(string $title): string
     {
         $t = strtolower($title);
-        if (str_contains($t, 'port') || str_contains($t, 'ship') || str_contains($t, 'canal') || str_contains($t, 'freight') || str_contains($t, 'vessel') || str_contains($t, 'container')) {
-            return 'LOGISTIK & MARITIM';
+        if (str_contains($t, 'red sea') || str_contains($t, 'suez') || str_contains($t, 'hormuz') || str_contains($t, 'panama') || str_contains($t, 'strait') || str_contains($t, 'corridor') || str_contains($t, 'canal') || str_contains($t, 'choke') || str_contains($t, 'attack') || str_contains($t, 'drone') || str_contains($t, 'pirat') || str_contains($t, 'houthi') || str_contains($t, 'gaza') || str_contains($t, 'missile')) {
+            return 'KONFLIK JALUR LAUT & SELAT';
         }
-        if (str_contains($t, 'fed') || str_contains($t, 'rate') || str_contains($t, 'economy') || str_contains($t, 'market') || str_contains($t, 'trade') || str_contains($t, 'dollar') || str_contains($t, 'inflation')) {
-            return 'EKONOMI & PASAR';
+        if (str_contains($t, 'tariff') || str_contains($t, 'sanction') || str_contains($t, 'trade war') || str_contains($t, 'ban') || str_contains($t, 'embargo') || str_contains($t, 'restriction') || str_contains($t, 'china') || str_contains($t, 'taiwan') || str_contains($t, 'russia') || str_contains($t, 'export control')) {
+            return 'PERANG DAGANG & SANKSI';
         }
-        if (str_contains($t, 'oil') || str_contains($t, 'opec') || str_contains($t, 'fuel') || str_contains($t, 'gas') || str_contains($t, 'energy')) {
-            return 'ENERGI & MINYAK';
+        if (str_contains($t, 'oil') || str_contains($t, 'tanker') || str_contains($t, 'gas') || str_contains($t, 'lng') || str_contains($t, 'energy') || str_contains($t, 'opec') || str_contains($t, 'grain') || str_contains($t, 'wheat') || str_contains($t, 'fertilizer')) {
+            return 'ENERGI & PANGAN STRATEGIS';
         }
-        if (str_contains($t, 'chip') || str_contains($t, 'tech') || str_contains($t, 'semiconductor') || str_contains($t, 'ai')) {
-            return 'TEKNOLOGI & INDUSTRI';
+        if (str_contains($t, 'ets') || str_contains($t, 'carbon') || str_contains($t, 'imo') || str_contains($t, 'regulation') || str_contains($t, 'tax') || str_contains($t, 'treaty') || str_contains($t, 'law') || str_contains($t, 'policy') || str_contains($t, 'g7') || str_contains($t, 'g20')) {
+            return 'REGULASI & KEBIJAKAN GLOBAL';
         }
-        if (str_contains($t, 'storm') || str_contains($t, 'climate') || str_contains($t, 'weather') || str_contains($t, 'flood') || str_contains($t, 'typhoon')) {
-            return 'IKLIM & CUACA';
-        }
-        return 'DUNIA & GEOPOLITIK';
+        return 'ISU GEOPOLITIK GLOBAL';
     }
 
     private function detectNationalCategory(string $title): string
     {
         $t = strtolower($title);
-        if (str_contains($t, 'priok') || str_contains($t, 'perak') || str_contains($t, 'emas') || str_contains($t, 'pelabuhan') || str_contains($t, 'peti kemas') || str_contains($t, 'kontainer') || str_contains($t, 'dermaga') || str_contains($t, 'sandar')) {
-            return 'PELABUHAN & TERMINAL';
+        if (str_contains($t, 'natuna') || str_contains($t, 'alki') || str_contains($t, 'malaka') || str_contains($t, 'bakamla') || str_contains($t, 'tni') || str_contains($t, 'kedaulatan') || str_contains($t, 'zee') || str_contains($t, 'perbatasan') || str_contains($t, 'patroli')) {
+            return 'GEOPOLITIK MARITIM NASIONAL';
         }
-        if (str_contains($t, 'bea cukai') || str_contains($t, 'cukai') || str_contains($t, 'tarif') || str_contains($t, 'pabean') || str_contains($t, 'insw') || str_contains($t, 'ceisa')) {
-            return 'BEA CUKAI & REGULASI';
+        if (str_contains($t, 'bea cukai') || str_contains($t, 'cukai') || str_contains($t, 'tarif') || str_contains($t, 'pabean') || str_contains($t, 'insw') || str_contains($t, 'ceisa') || str_contains($t, 'impor') || str_contains($t, 'ekspor') || str_contains($t, 'anti dumping') || str_contains($t, 'bmtp')) {
+            return 'REGULASI & KEBIJAKAN GLOBAL';
         }
-        if (str_contains($t, 'ekspor') || str_contains($t, 'impor') || str_contains($t, 'surplus') || str_contains($t, 'dagang') || str_contains($t, 'neraca')) {
-            return 'EKSPOR & IMPOR';
+        if (str_contains($t, 'energi') || str_contains($t, 'minyak') || str_contains($t, 'pangan') || str_contains($t, 'beras') || str_contains($t, 'gula') || str_contains($t, 'pupuk')) {
+            return 'ENERGI & PANGAN STRATEGIS';
         }
-        if (str_contains($t, 'bmkg') || str_contains($t, 'cuaca') || str_contains($t, 'ombak') || str_contains($t, 'gelombang') || str_contains($t, 'hujan') || str_contains($t, 'angin')) {
-            return 'IKLIM & CUACA MARITIM';
+        return 'GEOPOLITIK MARITIM NASIONAL';
+    }
+
+    private function detectAffectedRoutes(string $title): array
+    {
+        $t = strtolower($title);
+        $routes = [];
+        if (str_contains($t, 'red sea') || str_contains($t, 'suez') || str_contains($t, 'houthi') || str_contains($t, 'bab el-mandeb')) {
+            $routes[] = 'Selat Bab el-Mandeb';
+            $routes[] = 'Terusan Suez';
+            $routes[] = 'Tanjung Harapan (Afrika)';
         }
-        return 'LOGISTIK NASIONAL';
+        if (str_contains($t, 'hormuz') || str_contains($t, 'iran') || str_contains($t, 'persian') || str_contains($t, 'tanker')) {
+            $routes[] = 'Selat Hormuz';
+            $routes[] = 'Teluk Persia';
+            $routes[] = 'Jalur Minyak Asia';
+        }
+        if (str_contains($t, 'panama') || str_contains($t, 'canal') || str_contains($t, 'gatun')) {
+            $routes[] = 'Terusan Panama';
+            $routes[] = 'US East Coast';
+        }
+        if (str_contains($t, 'natuna') || str_contains($t, 'china sea') || str_contains($t, 'taiwan')) {
+            $routes[] = 'Laut Natuna Utara';
+            $routes[] = 'Laut China Selatan';
+            $routes[] = 'Selat Taiwan';
+        }
+        if (empty($routes)) {
+            $routes = ['Trans-Pasifik', 'Asia - Eropa', 'Global Ocean Lanes'];
+        }
+        return $routes;
     }
 
     private function getCategoryBadgeColor(string $cat): string
     {
         return match ($cat) {
-            'DUNIA & GEOPOLITIK' => 'sky',
-            'EKONOMI & PASAR', 'EKSPOR & IMPOR' => 'emerald',
-            'LOGISTIK & MARITIM', 'LOGISTIK NASIONAL' => 'blue',
-            'ENERGI & MINYAK' => 'amber',
-            'TEKNOLOGI & INDUSTRI' => 'indigo',
-            'IKLIM & CUACA', 'IKLIM & CUACA MARITIM' => 'teal',
-            'BEA CUKAI & REGULASI', 'PELABUHAN & TERMINAL' => 'rose',
+            'KONFLIK JALUR LAUT & SELAT' => 'rose',
+            'PERANG DAGANG & SANKSI' => 'amber',
+            'GEOPOLITIK MARITIM NASIONAL' => 'blue',
+            'REGULASI & KEBIJAKAN GLOBAL' => 'emerald',
+            'ENERGI & PANGAN STRATEGIS' => 'indigo',
             default => 'sky',
         };
     }
@@ -334,13 +487,13 @@ class NewsService
     private function detectImpactLevel(string $title): string
     {
         $t = strtolower($title);
-        if (str_contains($t, 'crisis') || str_contains($t, 'strike') || str_contains($t, 'kritis') || str_contains($t, 'closed') || str_contains($t, 'tutup') || str_contains($t, 'bencana') || str_contains($t, 'perang') || str_contains($t, 'attack')) {
-            return 'Kritis (Gangguan Operasional)';
+        if (str_contains($t, 'crisis') || str_contains($t, 'krisis') || str_contains($t, 'perang') || str_contains($t, 'attack') || str_contains($t, 'fire') || str_contains($t, 'drone') || str_contains($t, 'missile') || str_contains($t, 'closed') || str_contains($t, 'tutup')) {
+            return 'Kritis (Gangguan Jalur Navigasi)';
         }
-        if (str_contains($t, 'delay') || str_contains($t, 'naik') || str_contains($t, 'tahan') || str_contains($t, 'hold') || str_contains($t, 'warning') || str_contains($t, 'peringatan') || str_contains($t, 'ketat')) {
-            return 'Tinggi (Deviasi Jadwal)';
+        if (str_contains($t, 'delay') || str_contains($t, 'sanction') || str_contains($t, 'sanksi') || str_contains($t, 'tariff') || str_contains($t, 'tarif') || str_contains($t, 'warning') || str_contains($t, 'peringatan') || str_contains($t, 'naik')) {
+            return 'Tinggi (Deviasi Biaya & Rute)';
         }
-        return 'Normal (Informasi Terkini)';
+        return 'Normal (Pemantauan Geopolitik)';
     }
 
     private function getFallbackGlobalNews(): array
@@ -349,110 +502,136 @@ class NewsService
         return [
             [
                 'id' => 1,
-                'title' => 'Pertemuan Tingkat Tinggi KTT G20 Sepakati Kerangka Kerja Sama Rantai Pasok Hijau Global',
+                'title' => 'Eskalasi Geopolitik Laut Merah: Armada Kapal Kontainer Terpaksa Putari Tanjung Harapan Afrika',
                 'scope' => 'GLOBAL',
-                'scope_label' => 'Warta Global',
-                'category' => 'DUNIA & GEOPOLITIK',
-                'badge_color' => 'sky',
-                'image' => 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Para pemimpin negara ekonomi terbesar dunia merumuskan pedoman tarif perdagangan rendah emisi dan harmonisasi regulasi logistik multinasional.',
-                'source' => 'Reuters Global Wire',
-                'source_url' => 'https://www.reuters.com/world/',
-                'published_at' => $now->copy()->subMinutes(12)->toIso8601String(),
-                'time_ago' => '12 menit yang lalu',
-                'impact' => 'Tinggi (Regulasi Tarif Baru)',
-                'affected_routes' => ['Global', 'Asia-Eropa', 'G20 Multilateral'],
+                'scope_label' => 'Warta Geopolitik Global',
+                'category' => 'KONFLIK JALUR LAUT & SELAT',
+                'badge_color' => 'rose',
+                'image' => 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Serangan drone dan rudal di Selat Bab el-Mandeb memaksa aliansi pelayaran global mengalihkan armada kapal kontainer rute Asia-Eropa memutar Tanjung Harapan dengan tambahan waktu transit 10–14 hari.',
+                'source' => 'Lloyd\'s List Intelligence',
+                'source_url' => 'https://lloydslist.com',
+                'published_at' => $now->copy()->subMinutes(15)->toIso8601String(),
+                'time_ago' => '15 menit yang lalu',
+                'impact' => 'Kritis (Delay +10-14 Hari)',
+                'affected_routes' => ['Selat Bab el-Mandeb', 'Terusan Suez', 'Tanjung Harapan (Afrika)'],
                 'content' => [
-                    'Pertemuan puncak KTT G20 menghasilkan deklarasi bersama yang menyoroti urgensi perlindungan koridor perdagangan internasional dari fragmentasi geopolitik serta percepatan dekarbonisasi rantai pasok global.',
-                    'Negara-negara anggota menyepakati kerangka insentif pajak kepabeanan bagi komoditas yang diproduksi dengan energi terbarukan, serta standardisasi dokumen pabean digital.',
-                    'Inisiatif ini diperkirakan memangkas birokrasi lintas batas dan menekan biaya logistik internasional hingga 7,5% dalam tiga tahun ke depan.'
+                    'Eskalasi militer dan ketegangan bersenjata di perairan Selat Bab el-Mandeb serta Laut Merah selatan telah memicu penutupan de facto koridor komersial tercepat yang menghubungkan pabrik-pabrik Asia dengan pasar konsumen Eropa.',
+                    'Operator kapal kontainer terbesar dunia—termasuk Maersk, MSC, Hapag-Lloyd, dan CMA CGM—secara konsisten memilih jalur alternatif mengelilingi pantai selatan benua Afrika.',
+                    'Pilihan rute memutar ini memperpanjang jarak pelayaran hingga 3.500 mil laut, mengonsumsi ratusan ton bahan bakar bunker tambahan, dan memicu lonjakan biaya freight kontainer global secara dramatis.'
                 ],
-                'cargo_impact_analysis' => 'Eksportir dan importir disarankan mulai memetakan sertifikasi jejak karbon produk untuk memanfaatkan jalur hijau bea cukai internasional.',
+                'cargo_impact_analysis' => 'Seluruh kontainer ekspor-impor trayek Asia ke Mediterania/Eropa Barat mengalami penyesuaian ETA mundur 10 hingga 14 hari kerja. Pantau tab Tracking untuk rute aktual kapal.',
             ],
             [
                 'id' => 2,
-                'title' => 'Krisis Keamanan Laut Merah: Aliansi Pelayaran Global Alihkan Rute Memutar Tanjung Harapan',
+                'title' => 'Ketegangan Militer di Selat Hormuz Picu Lonjakan Premi Asuransi Risiko Perang Kapal Tanker',
                 'scope' => 'GLOBAL',
-                'scope_label' => 'Warta Global',
-                'category' => 'LOGISTIK & MARITIM',
+                'scope_label' => 'Warta Geopolitik Global',
+                'category' => 'KONFLIK JALUR LAUT & SELAT',
                 'badge_color' => 'rose',
-                'image' => 'https://images.unsplash.com/photo-1506477331477-33d5d8b3dc85?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Serangan drone di Selat Bab el-Mandeb memaksa aliansi pelayaran dunia mengalihkan kapal kontainer rute Asia-Eropa memutar benua Afrika.',
-                'source' => 'Lloyd\'s List Intelligence',
-                'source_url' => 'https://lloydslist.com',
-                'published_at' => $now->copy()->subMinutes(28)->toIso8601String(),
-                'time_ago' => '28 menit yang lalu',
-                'impact' => 'Kritis (Delay +10-14 Hari)',
-                'affected_routes' => ['Asia - Eropa', 'Tanjung Harapan', 'Terusan Suez'],
+                'image' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Insiden penahanan dan peringatan militer di Selat Hormuz mendorong asosiasi penjamin maritim London (JWC) memperluas area risiko tinggi dan melipatgandakan premi war risk.',
+                'source' => 'Reuters Global Maritime',
+                'source_url' => 'https://www.reuters.com/business/energy/',
+                'published_at' => $now->copy()->subMinutes(42)->toIso8601String(),
+                'time_ago' => '42 menit yang lalu',
+                'impact' => 'Kritis (War Risk Surcharge Naik)',
+                'affected_routes' => ['Selat Hormuz', 'Teluk Persia', 'Koridor Energi Asia'],
                 'content' => [
-                    'Eskalasi keamanan di sekitar Selat Bab el-Mandeb telah mendorong aliansi pelayaran peti kemas internasional untuk mengalihkan rute pelayaran menjauhi Terusan Suez.',
-                    'Kapal kontainer kini menempuh jalur alternatif mengelilingi Tanjung Harapan di Afrika Selatan dengan tambahan waktu transit 10 hingga 14 hari.'
+                    'Selat Hormuz yang menjadi jalur transit bagi 20% konsumsi minyak mentah dunia kembali berada di bawah eskalasi geopolitik tinggi menyusul patroli agresif angkatan laut regional.',
+                    'Penyedia asuransi perlindungan dan ganti rugi (P&I Clubs) memberlakukan biaya tambahan War Risk Surcharge hingga ratusan ribu dolar untuk setiap pelayaran kapal tanker dan kargo yang melintasi kawasan.',
+                    'Kenaikan biaya operasional ini berdampak langsung pada fluktuasi harga bahan bakar bunker pelayaran dan ongkos logistik produk petrokimia.'
                 ],
-                'cargo_impact_analysis' => 'Kontainer Anda dengan trayek Asia menuju Eropa Utara atau Mediterania mengalami revisi ETA bertambah 10–14 hari. Periksa tab Tracking untuk rute aktual kapal.',
+                'cargo_impact_analysis' => 'Tagihan bunker adjustment factor (BAF) pada rute Timur Tengah dan Asia Barat berpotensi mengalami penyesuaian biaya tambahan risiko perang.',
             ],
             [
                 'id' => 3,
-                'title' => 'Bank Sentral AS (The Fed) Pertahankan Suku Bunga Acuan, Nilai Tukar USD Menguat',
+                'title' => 'Babak Baru Perang Tarif AS-Tiongkok: Pengenaan Tarif 100% pada Rantai Pasok Kendaraan Listrik & Komponen',
                 'scope' => 'GLOBAL',
-                'scope_label' => 'Warta Global',
-                'category' => 'EKONOMI & PASAR',
-                'badge_color' => 'emerald',
+                'scope_label' => 'Warta Geopolitik Global',
+                'category' => 'PERANG DAGANG & SANKSI',
+                'badge_color' => 'amber',
                 'image' => 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Kebijakan moneter The Fed mempertahankan suku bunga memicu apresiasi nilai tukar USD dan penyesuaian biaya kontrak freight global.',
-                'source' => 'Bloomberg Economics',
+                'summary' => 'Peningkatan tensi geopolitik perdagangan global memicu proteksionisme tarif impor agresif, memaksa pabrikan multinasional merestrukturisasi rute kargo transshipment via Asia Tenggara.',
+                'source' => 'Bloomberg Supply Chain',
                 'source_url' => 'https://www.bloomberg.com',
                 'published_at' => $now->copy()->subHours(1)->toIso8601String(),
                 'time_ago' => '1 jam yang lalu',
-                'impact' => 'Tinggi (Fluktuasi Kurs Valas)',
-                'affected_routes' => ['USD/IDR', 'Trans-Pasifik', 'Pasar Keuangan Asia'],
+                'impact' => 'Tinggi (Restrukturisasi Rute Kargo)',
+                'affected_routes' => ['Trans-Pasifik', 'Pelabuhan LA / Long Beach', 'Koridor ASEAN'],
                 'content' => [
-                    'Federal Reserve mengumumkan penahanan suku bunga acuan setelah mengevaluasi data inflasi AS.',
-                    'Penguatan dolar AS meningkatkan tagihan biaya bahan bakar bunker kapal (IFO 380/VLSFO) dan tarif terminal port handling charges (THC).'
+                    'Pemerintah AS mengumumkan pemberlakuan tarif impor baru Section 301 yang menargetkan komoditas strategis termasuk baterai lithium-ion, panel surya, dan baja industri.',
+                    'Para pemilik kargo internasional mengadopsi strategi "China + 1" dengan mendiversifikasi pabrik perakitan dan pelabuhan muat kargo ke Vietnam, Malaysia, dan Indonesia.',
+                    'Perubahan pola pengapalan ini meningkatkan kepadatan arus kontainer pada pelabuhan hub regional seperti Singapura dan Tanjung Pelepas.'
                 ],
-                'cargo_impact_analysis' => 'Gunakan fitur Kalkulator Currency di menu sidebar CargoTrace untuk memantau perubahan kurs USD/IDR harian secara realtime saat menagih invoice freight kargo.',
+                'cargo_impact_analysis' => 'Pastikan dokumen Surat Keterangan Asal (SKA / Certificate of Origin) lengkap dan valid guna menghindari verifikasi kepabeanan tambahan di pelabuhan tujuan ekspor.',
             ],
             [
                 'id' => 4,
-                'title' => 'Otoritas Terusan Panama Berlakukan Regulasi Draft Baru Neo-Panamax 44 Kaki',
+                'title' => 'Regulasi Pajak Emisi Geopolitik Uni Eropa (EU ETS Maritim) Mulai Berlaku Penuh bagi Kapal Kargo',
                 'scope' => 'GLOBAL',
-                'scope_label' => 'Warta Global',
-                'category' => 'LOGISTIK & MARITIM',
-                'badge_color' => 'amber',
-                'image' => 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Penurunan debit air Danau Gatun memicu pembatasan kuota transit harian dan pembatasan draft kapal Neo-Panamax maksimum 44 kaki.',
-                'source' => 'Panama Canal Authority (ACP)',
-                'source_url' => 'https://pancanal.com',
+                'scope_label' => 'Warta Geopolitik Global',
+                'category' => 'REGULASI & KEBIJAKAN GLOBAL',
+                'badge_color' => 'emerald',
+                'image' => 'https://images.unsplash.com/photo-1512756290469-ec264b7fbf87?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Uni Eropa resmi mewajibkan seluruh kapal niaga di atas 5.000 GT yang bersandar di pelabuhan Eropa menyerahkan kuota emisi karbon, mendorong kenaikan biaya freight kontainer terintegrasi.',
+                'source' => 'Financial Times & EU Maritime',
+                'source_url' => 'https://www.ft.com',
                 'published_at' => $now->copy()->subHours(2)->toIso8601String(),
                 'time_ago' => '2 jam yang lalu',
-                'impact' => 'Tinggi (Draft Max 44 Kaki)',
-                'affected_routes' => ['Trans-Pasifik', 'Terusan Panama', 'US East Coast'],
+                'impact' => 'Tinggi (Pajak Karbon Masuk Pelabuhan)',
+                'affected_routes' => ['Asia - Eropa', 'Rotterdam', 'Antwerp', 'Hamburg'],
                 'content' => [
-                    'Otoritas Terusan Panama terus mengelola ketersediaan air tawar di Danau Gatun dengan memberlakukan regulasi ketat terhadap jumlah kapal transit.',
-                    'Batas draft maksimum untuk kapal Neo-Panamax dipatok pada 44 kaki, mewajibkan operator kapal kontainer besar mengurangi berat muatan peti kemas.'
+                    'Sistem Perdagangan Emisi Uni Eropa (EU ETS) kini mencakup 100% emisi perjalanan antar-pelabuhan Eropa dan 50% emisi pelayaran internasional dari atau menuju wilayah Uni Eropa.',
+                    'Perusahaan pelayaran internasional membebankan ETS surcharge sebesar 25 hingga 50 euro per TEU kontainer kepada pemilik barang guna menutup biaya pembelian sertifikat karbon.',
+                    'Kebijakan geopolitik iklim ini memicu perlombaan adopsi bahan bakar hijau maritim seperti metanol dan gas alam cair (LNG) pada armada kapal kontainer baru.'
                 ],
-                'cargo_impact_analysis' => 'Kargo tujuan Pantai Timur AS berpotensi dikenakan transit surcharge dan penyesuaian berat maksimum kontainer.',
+                'cargo_impact_analysis' => 'Invoice kargo tujuan Eropa kini mencantumkan komponen biaya ETS Surcharge. Periksa kalkulasi freight Anda di CargoTrace Currency & Costing tools.',
             ],
             [
                 'id' => 5,
-                'title' => 'Indeks Spot Freight Kontainer Shanghai (SCFI) Menunjukkan Permintaan Stabil di Rute Utama',
+                'title' => 'Otoritas Terusan Panama Batasi Kuota Transit Harian Kapal Neo-Panamax Akibat Kekeringan Danau Gatun',
                 'scope' => 'GLOBAL',
-                'scope_label' => 'Warta Global',
-                'category' => 'EKONOMI & PASAR',
-                'badge_color' => 'emerald',
+                'scope_label' => 'Warta Geopolitik Global',
+                'category' => 'KONFLIK JALUR LAUT & SELAT',
+                'badge_color' => 'rose',
                 'image' => 'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Shanghai Containerized Freight Index (SCFI) mencatat okupansi ruang muat kapal 92% dan stabilitas tarif kargo ekspor manufaktur.',
-                'source' => 'Shanghai Shipping Exchange',
-                'source_url' => 'https://en.sse.net.cn',
+                'summary' => 'Pembatasan draft kapal maksimum 44 kaki dan pembatasan slot transit harian memicu antrean lelang kuota hingga jutaan dolar bagi operator kargo trans-pasifik.',
+                'source' => 'Panama Canal Authority (ACP)',
+                'source_url' => 'https://pancanal.com',
+                'published_at' => $now->copy()->subHours(3)->toIso8601String(),
+                'time_ago' => '3 jam yang lalu',
+                'impact' => 'Tinggi (Draft Max 44 Kaki & Kuota Ketat)',
+                'affected_routes' => ['Terusan Panama', 'Trans-Pasifik', 'US East Coast'],
+                'content' => [
+                    'Otoritas Terusan Panama (ACP) terus menerapkan pembatasan ketat terhadap lalu lintas kapal kontainer berukuran besar guna menghemat pasokan air tawar di Danau Gatun.',
+                    'Pembatasan draft 44 kaki mewajibkan kapal kontainer Neo-Panamax memangkas kapasitas muatan hingga 20% sebelum diizinkan melintasi pintu air kanal.',
+                    'Sebagian operator kapal kargo mengalihkan trayek pengiriman dari Asia ke Pantai Timur AS melalui jalur darat intermodal (kereta api rel kembar) melintasi benua Amerika.'
+                ],
+                'cargo_impact_analysis' => 'Kargo tujuan Pantai Timur AS berpotensi mengalami keterlambatan transit atau dialihkan melalui pelabuhan Pantai Barat (LA/Long Beach).',
+            ],
+            [
+                'id' => 6,
+                'title' => 'Koalisi G7 Perketat Pengawasan Sanksi Maritim: Pelarangan Asuransi dan Akses Pelabuhan bagi Armada Kapal Gelap',
+                'scope' => 'GLOBAL',
+                'scope_label' => 'Warta Geopolitik Global',
+                'category' => 'PERANG DAGANG & SANKSI',
+                'badge_color' => 'amber',
+                'image' => 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Penegakan batas harga minyak dan sanksi perdagangan diperketat dengan inspeksi maritim terhadap kapal-kapal tanker bayangan yang mematikan transponder navigasi AIS.',
+                'source' => 'TradeWinds News',
+                'source_url' => 'https://www.tradewindsnews.com',
                 'published_at' => $now->copy()->subHours(4)->toIso8601String(),
                 'time_ago' => '4 jam yang lalu',
-                'impact' => 'Normal (Fluktuasi Terkendali)',
-                'affected_routes' => ['Shanghai - Global', 'Asia - Mediterania', 'Asia - US West Coast'],
+                'impact' => 'Tinggi (Pemeriksaan Dokumen & Asuransi Ketat)',
+                'affected_routes' => ['Laut Baltik', 'Laut Hitam', 'Selat Mediterania'],
                 'content' => [
-                    'Bursa Pengapalan Shanghai merilis angka terbaru indeks SCFI yang menunjukkan stabilitas tarif spot pengiriman kontainer internasional.',
-                    'Tingkat pemanfaatan kapasitas pada armada peti kemas konsisten berada di atas 90%.'
+                    'Negara-negara anggota G7 dan Uni Eropa meningkatkan mekanisme penegakan hukum terhadap fenomena kapal tanker gelap (shadow fleet) yang memfasilitasi perdagangan minyak di luar ketentuan price cap.',
+                    'Otoritas maritim dan penjaga pantai di kawasan choke point Eropa kini mewajibkan verifikasi keaslian dokumen asuransi maritim standar International Group of P&I Clubs.',
+                    'Kapal yang gagal membuktikan kepatuhan standar lingkungan dan keselamatan pelayaran dilarang bersandar atau mengisi logistik di pelabuhan negara penandatangan sanksi.'
                 ],
-                'cargo_impact_analysis' => 'Tarif freight kontainer standar rute Asia saat ini berada pada level yang kompetitif untuk booking forwarder.',
-            ]
+                'cargo_impact_analysis' => 'Pemeriksaan kepatuhan (compliance check) dokumen kepemilikan kapal dan sertifikasi kargo di pelabuhan internasional kini memakan waktu verifikasi lebih teliti.',
+            ],
         ];
     }
 
@@ -462,113 +641,113 @@ class NewsService
         return [
             [
                 'id' => 101,
-                'title' => 'Pelabuhan Tanjung Priok Percepat Digitalisasi Gate Pass dan Pemeriksaan Jalur Merah Bea Cukai',
+                'title' => 'Bakamla & TNI AL Tingkatkan Intensitas Patroli Maritim di Koridor Laut Natuna Utara & ALKI I',
                 'scope' => 'NASIONAL',
                 'scope_label' => 'Nasional (Indonesia)',
-                'category' => 'PELABUHAN & TERMINAL',
-                'badge_color' => 'rose',
+                'category' => 'GEOPOLITIK MARITIM NASIONAL',
+                'badge_color' => 'blue',
                 'image' => 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Otoritas Pelabuhan Tanjung Priok dan KPU Bea Cukai Tipe A meningkatkan efisiensi dwell time peti kemas melalui digitalisasi manifest CEISA 4.0 dan auto gate RFID.',
-                'source' => 'Antara News & DJBC',
-                'source_url' => 'https://www.antaranews.com',
-                'published_at' => $now->copy()->subMinutes(18)->toIso8601String(),
-                'time_ago' => '18 menit yang lalu',
-                'impact' => 'Tinggi (Dwell Time & CEISA)',
-                'affected_routes' => ['Tanjung Priok', 'Pelabuhan Jakarta', 'Jalur Merah SPJM'],
+                'summary' => 'Operasi keamanan laut terpadu diperkuat guna mengamankan hak berdaulat ZEE Indonesia di Laut Natuna Utara serta menjamin kelancaran Alur Laut Kepulauan Indonesia (ALKI) dari manuver armada asing.',
+                'source' => 'Dispenal TNI AL & Bakamla RI',
+                'source_url' => 'https://tni-al.mil.id',
+                'published_at' => $now->copy()->subMinutes(20)->toIso8601String(),
+                'time_ago' => '20 menit yang lalu',
+                'impact' => 'Tinggi (Pengamanan Koridor Maritim Terpadu)',
+                'affected_routes' => ['Laut Natuna Utara', 'ALKI I', 'Selat Sunda', 'Selat Malaka'],
                 'content' => [
-                    'Pihak otoritas pelabuhan Tanjung Priok meluncurkan pembaruan sistem pintu gerbang otomatis peti kemas (Auto Gate System) berbasis RFID dan sensor optik kontainer.',
-                    'Langkah ini memangkas antrean truk pengangkut kontainer di pintu masuk dermaga (gate in/out) hingga 35%, mempercepat pergerakan kargo impor dan ekspor di Jakarta.',
-                    'Pemeriksaan fisik kargo impor jalur merah kini didukung scanner Hi-Co X-Ray modern dengan hasil pemindaian langsung tersinkronisasi ke sistem INSW.'
+                    'Badan Keamanan Laut (Bakamla) Republik Indonesia bersinergi dengan Komando Armada I TNI AL meningkatkan frekuensi patroli laut dan pengawasan radar maritim pantai di perairan Laut Natuna Utara.',
+                    'Langkah strategis ini dilakukan menyusul meningkatnya lalu lintas kapal riset dan penjaga pantai asing di wilayah landas kontinen serta Zona Ekonomi Eksklusif (ZEE) Indonesia.',
+                    'Kehadiran armada patroli memastikan jalur laut kepulauan (ALKI I) yang menjadi koridor perdagangan internasional tetap aman, tertib, dan sesuai dengan hukum laut internasional UNCLOS 1982.'
                 ],
-                'cargo_impact_analysis' => 'Pastikan dokumen PIB dan Laporan Surveyor (LS) telah diunggah lengkap agar kontainer dapat langsung meluncur tanpa tertahan di Tempat Penimbunan Pabean (TPP).',
+                'cargo_impact_analysis' => 'Koridor navigasi pelayaran kargo internasional di perairan Natuna dan ALKI beroperasi aman dalam pengawasan radar terpadu aparat maritim Indonesia.',
             ],
             [
                 'id' => 102,
-                'title' => 'Pertumbuhan Arus Peti Kemas Internasional Pelabuhan Tanjung Perak Surabaya Tembus 11%',
+                'title' => 'Tiga Negara Pantai Tingkatkan Keamanan Selat Malaka Menjelang Puncak Angkutan Kargo Akhir Tahun',
                 'scope' => 'NASIONAL',
                 'scope_label' => 'Nasional (Indonesia)',
-                'category' => 'EKSPOR & IMPOR',
-                'badge_color' => 'emerald',
-                'image' => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Arus peti kemas internasional di Terminal Teluk Lamong dan Tanjung Perak mencatat lonjakan signifikan, ditopang ekspor komoditas manufaktur dan hasil pertanian Jawa Timur.',
-                'source' => 'Bisnis Indonesia & Pelindo',
-                'source_url' => 'https://bisnis.com',
-                'published_at' => $now->copy()->subMinutes(45)->toIso8601String(),
-                'time_ago' => '45 menit yang lalu',
-                'impact' => 'Positif (Kapasitas & Arus Peti Kemas)',
-                'affected_routes' => ['Tanjung Perak', 'Surabaya - Global', 'Jawa Timur Ekspor'],
+                'category' => 'GEOPOLITIK MARITIM NASIONAL',
+                'badge_color' => 'blue',
+                'image' => 'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Indonesia, Malaysia, dan Singapura memperkuat koordinasi Malacca Straits Patrol (MSP) dan pertukaran data radar AIS guna menjaga kelancaran 90.000 kapal kargo per tahun.',
+                'source' => 'Kemenhub Hubla & MSP',
+                'source_url' => 'https://dephub.go.id',
+                'published_at' => $now->copy()->subMinutes(50)->toIso8601String(),
+                'time_ago' => '50 menit yang lalu',
+                'impact' => 'Normal (Jalur Navigasi Terpantau Aman)',
+                'affected_routes' => ['Selat Malaka', 'Selat Singapura', 'Pelabuhan Belawan - Tanjung Priok'],
                 'content' => [
-                    'PT Pelabuhan Indonesia (Pelindo) Regional 3 mengonfirmasi kenaikan arus bongkar muat peti kemas internasional di Tanjung Perak Surabaya sebesar 11% secara tahunan (year-on-year).',
-                    'Kenaikan ini didorong oleh geliat ekspor produk furnitur, alas kaki, serta pakan ternak menuju pasar Amerika Serikat, China, dan Uni Eropa.',
-                    'Dukungan armada kapal feeder domestik yang menghubungkan kawasan timur Indonesia juga menjaga ritme pasokan bahan baku industri manufaktur secara berkesinambungan.'
+                    'Pertemuan teknis Malacca Straits Patrol (MSP) menyepakati penambahan jadwal patroli laut bersama dan pengawasan udara gabungan di sepanjang Selat Malaka dan Selat Singapura.',
+                    'Selat Malaka merupakan urat nadi logistik energi dan perdagangan barang kargo terpenting di dunia yang menghubungkan Samudra Hindia dengan Samudra Pasifik.',
+                    'Kerja sama trilateral ini menjamin perlindungan kapal niaga terhadap ancaman perompakan bersenjata, penyelundupan ilegal, dan insiden tubrukan kapal di alur sempit Traffic Separation Scheme (TSS).'
                 ],
-                'cargo_impact_analysis' => 'Slot booking kontainer ekspor di pelabuhan Surabaya tersedia dengan jadwal sandar kapal reguler ke pelabuhan transit Singapura dan Port Klang.',
+                'cargo_impact_analysis' => 'Lalu lintas kapal feeder dan mother vessel yang melintasi Selat Malaka terpantau tertib dengan kepatuhan tinggi terhadap sistem pemisahan lalu lintas kapal (TSS).',
             ],
             [
                 'id' => 103,
-                'title' => 'BMKG Maritim Rilis Peringatan Gelombang Tinggi di Selat Makassar dan Laut Jawa',
+                'title' => 'Kemendag dan Bea Cukai Terapkan Bea Masuk Tindakan Pengamanan (BMTP) Impor Komoditas Manufaktur',
                 'scope' => 'NASIONAL',
                 'scope_label' => 'Nasional (Indonesia)',
-                'category' => 'IKLIM & CUACA MARITIM',
-                'badge_color' => 'teal',
-                'image' => 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Peningkatan kecepatan angin muson barat memicu gelombang laut mencapai 2,5 hingga 4,0 meter di koridor pelayaran antarpulau, syahbandar imbau armada kargo waspada.',
-                'source' => 'BMKG Maritim Pusat',
-                'source_url' => 'https://maritim.bmkg.go.id',
+                'category' => 'PERANG DAGANG & SANKSI',
+                'badge_color' => 'amber',
+                'image' => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Kebijakan tarif proteksionisme anti-dumping diberlakukan untuk melindungi industri manufaktur tekstil, keramik, dan elektronik nasional dari tekanan banjir produk impor murah.',
+                'source' => 'Kementerian Keuangan & DJBC',
+                'source_url' => 'https://beacukai.go.id',
                 'published_at' => $now->copy()->subHours(2)->toIso8601String(),
                 'time_ago' => '2 jam yang lalu',
-                'impact' => 'Sedang (Peringatan Gelombang 2.5m - 4.0m)',
-                'affected_routes' => ['Selat Makassar', 'Laut Jawa', 'Pelayaran Domestik Antarpulau'],
+                'impact' => 'Tinggi (Pemberlakuan BMTP & Verifikasi Pabean)',
+                'affected_routes' => ['Tanjung Priok', 'Tanjung Perak', 'Kawasan Berikat Batam'],
                 'content' => [
-                    'Stasiun Meteorologi Maritim BMKG mengeluarkan peringatan dini cuaca laut ekstrem yang berlaku untuk 72 jam ke depan di perairan Laut Jawa bagian tengah dan timur serta Selat Makassar.',
-                    'Ketinggian gelombang berpotensi mengganggu stabilitas kapal kargo ukuran menengah dan tongkang pengangkut komoditas curah.',
-                    'Nakhoda kapal diinstruksikan selalu memantau pembaruan cuaca maritim dan menyesuaikan kecepatan atau mengamankan lego jangkar bila kondisi memburuk.'
+                    'Kementerian Keuangan menerbitkan Peraturan Menteri Keuangan (PMK) baru tentang pengenaan Bea Masuk Tindakan Pengamanan (safeguard) terhadap impor sejumlah barang konsumsi dan bahan baku industri.',
+                    'Petugas pabean di pelabuhan utama Tanjung Priok dan Tanjung Perak meningkatkan intensitas pengawasan dokumen Surat Keterangan Asal (SKA) guna mencegah praktik transshipment ilegal dari negara terkena tarif.',
+                    'Importir diwajibkan memastikan seluruh kelengkapan perizinan impor (PI) dan Laporan Surveyor sebelum kontainer tiba di terminal pelabuhan.'
                 ],
-                'cargo_impact_analysis' => 'Jadwal transit kargo antar pulau (domestic feeder) berpotensi mengalami keterlambatan 12–24 jam demi keselamatan pelayaran.',
+                'cargo_impact_analysis' => 'Kontainer impor komoditas terdampak BMTP wajib melengkapi dokumen clearance tambahan sebelum status berubah menjadi RELEASED dari terminal pelabuhan.',
             ],
             [
                 'id' => 104,
-                'title' => 'Pelabuhan Belawan Medan dan Tanjung Emas Semarang Didorong Jadi Gerbang Utama Ekspor Non-Migas',
+                'title' => 'Bank Indonesia Perluas Transaksi Mata Uang Lokal (LCT) untuk Pembayaran Freight Kargo Regional ASEAN',
                 'scope' => 'NASIONAL',
                 'scope_label' => 'Nasional (Indonesia)',
-                'category' => 'PELABUHAN & TERMINAL',
-                'badge_color' => 'blue',
-                'image' => 'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Pemerintah dan asosiasi logistik memperkuat infrastruktur dermaga di Pelabuhan Belawan dan Tanjung Emas guna memfasilitasi direct call kapal kargo ke rute internasional.',
-                'source' => 'DetikFinance & Kemenhub',
-                'source_url' => 'https://finance.detik.com',
+                'category' => 'REGULASI & KEBIJAKAN GLOBAL',
+                'badge_color' => 'emerald',
+                'image' => 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Kerangka dedolarisasi perdagangan regional memungkinkan importir dan forwarder membayar tagihan jasa pengapalan kargo menggunakan mata uang Baht, Ringgit, Won, dan Yuan.',
+                'source' => 'Bank Indonesia & Asosiasi Logistik',
+                'source_url' => 'https://bi.go.id',
                 'published_at' => $now->copy()->subHours(3)->toIso8601String(),
                 'time_ago' => '3 jam yang lalu',
-                'impact' => 'Positif (Direct Call Pelayaran Baru)',
-                'affected_routes' => ['Belawan', 'Tanjung Emas', 'Selat Malaka - Asia'],
+                'impact' => 'Positif (Efisiensi Konversi Valas Freight)',
+                'affected_routes' => ['Indonesia - Malaysia', 'Indonesia - Thailand', 'Indonesia - Tiongkok'],
                 'content' => [
-                    'Kementerian Perhubungan bersama otoritas pelabuhan mendorong percepatan pembukaan rute pelayaran langsung (direct call) dari Pelabuhan Belawan (Sumatera Utara) dan Tanjung Emas (Jawa Tengah) ke pelabuhan tujuan di Asia Timur.',
-                    'Skema ini menghemat waktu transit kargo ekspor hingga 4 hari karena tidak perlu transit berulang di pelabuhan hub utama.',
-                    'Fasilitas cold storage dan depo peti kemas berpendingin (reefer container) juga terus ditambah guna mendukung komoditas hasil laut dan perkebunan.'
+                    'Bank Indonesia terus memperluas kerja sama penggunaan Local Currency Transactions (LCT) dengan bank sentral mitra dagang strategis di kawasan Asia.',
+                    'Skema ini memberikan fleksibilitas tinggi bagi perusahaan pelayaran, eksportir, dan freight forwarder dalam melakukan settlement pembayaran freight tanpa ketergantungan konversi mata uang dolar AS.',
+                    'Langkah moneter ini memangkas biaya konversi valas ganda (double conversion fee) dan memitigasi volatilitas nilai tukar dalam kontrak pengapalan kargo jangka menengah.'
                 ],
-                'cargo_impact_analysis' => 'Biaya pengiriman kargo ekspor dari wilayah Sumatera dan Jawa Tengah menjadi lebih ekonomis dengan lead time yang lebih singkat.',
+                'cargo_impact_analysis' => 'Gunakan fitur CargoTrace Currency Converter untuk membandingkan tarif konversi kurs langsung antara Rupiah dengan mata uang mitra LCT regional.',
             ],
             [
                 'id' => 105,
-                'title' => 'Kementerian Perdagangan dan Bea Cukai Integrasikan Sistem Otomasi Persetujuan Impor (PI)',
+                'title' => 'Diversifikasi Rute Impor Gandum & Pupuk Antisipasi Ketidakpastian Geopolitik Koridor Laut Hitam',
                 'scope' => 'NASIONAL',
                 'scope_label' => 'Nasional (Indonesia)',
-                'category' => 'BEA CUKAI & REGULASI',
-                'badge_color' => 'rose',
-                'image' => 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80',
-                'summary' => 'Integrasi sistem penerbitan Persetujuan Impor (PI) dan Laporan Surveyor (LS) via SINSW memangkas waktu verifikasi kepabeanan komoditas bahan baku industri.',
-                'source' => 'Kementerian Perdagangan RI & INSW',
-                'source_url' => 'https://www.kemendag.go.id',
-                'published_at' => $now->copy()->subHours(5)->toIso8601String(),
-                'time_ago' => '5 jam yang lalu',
-                'impact' => 'Normal (Otomasi Dokumen Pabean)',
-                'affected_routes' => ['INSW Nasional', 'Semua Pelabuhan Masuk RI'],
+                'category' => 'ENERGI & PANGAN STRATEGIS',
+                'badge_color' => 'indigo',
+                'image' => 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1200&q=80',
+                'summary' => 'Pemerintah dan pelaku industri agro-logistik memperkuat pasokan pangan dan pupuk strategis dengan membuka jalur pengapalan kargo curah kering dari Amerika Latin dan Australia.',
+                'source' => 'Kementerian Pertanian & BUMN Pangan',
+                'source_url' => 'https://pertanian.go.id',
+                'published_at' => $now->copy()->subHours(4)->toIso8601String(),
+                'time_ago' => '4 jam yang lalu',
+                'impact' => 'Sedang (Diversifikasi Pelabuhan Muat Kargo)',
+                'affected_routes' => ['Santos/Buenos Aires - Tanjung Perak', 'Fremantle - Cigading', 'Laut Hitam - Asia'],
                 'content' => [
-                    'Pemerintah mempercepat integrasi layanan penerbitan dokumen kepabeanan berbasis Single Submission (SSm) di portal Indonesia National Single Window (INSW).',
-                    'Integrasi ini menghilangkan kebutuhan verifikasi manual antar-instansi kementerian, sehingga dokumen Persetujuan Impor dapat diterbitkan dalam hitungan jam setelah verifikasi kepatuhan terpenuhi.',
-                    'Langkah reformasi birokrasi kepelabuhanan ini disambut positif oleh asosiasi freight forwarder dan importir logistik nasional.'
+                    'Ketidakstabilan rute pelayaran Laut Hitam dan pembatasan kuota ekspor pupuk kimia dari wilayah Eropa Timur mendorong importir komoditas strategis nasional melakukan diversifikasi sumber pasokan.',
+                    'Armada kapal bulk carrier kini secara intensif dikontrak untuk mengangkut komoditas gandum, kedelai, dan fosfat dari pelabuhan-pelabuhan di Brasil, Argentina, serta Australia Barat.',
+                    'Meskipun waktu tempuh pelayaran bertambah sekitar 5–7 hari dibandingkan jalur tradisional, kestabilan dan kepastian pasokan logistik komoditas vital nasional tetap terjamin.'
                 ],
-                'cargo_impact_analysis' => 'Proses clearing status BOOKED ke IN_TRANSIT di sistem CargoTrace menjadi lebih cepat bagi pelanggan yang telah mengunggah nomor persetujuan impor valid.',
+                'cargo_impact_analysis' => 'Kargo curah kering pangan strategis terpantau berlayar dengan jadwal kedatangan (ETA) berkala di terminal curah Pelabuhan Cigading dan Tanjung Perak.',
             ],
         ];
     }

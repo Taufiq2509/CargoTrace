@@ -19,9 +19,9 @@
         <!-- Section 1: Customer & Carrier -->
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
-                1. Customer & Carrier Information
+                1. Customer, Carrier & Multi-Modal Mode
             </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                         Customer (Shipper / Consignee) *
@@ -30,18 +30,42 @@
                             class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
                         <option value="">Loading customers...</option>
                     </select>
-                    <p class="text-[11px] text-slate-400 mt-1">Hanya pengguna bertipe Customer yang terdaftar di sistem.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Ocean Carrier (Shipping Line) *
+                        Carrier Mitra Logistik *
                     </label>
                     <select name="carrier_id" id="f-carrier" required
                             class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
                         <option value="">Loading carriers...</option>
                     </select>
-                    <p class="text-[11px] text-slate-400 mt-1">Maskapai pelayaran kargo resmi yang menangani rute.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Moda Transportasi Utama *
+                    </label>
+                    <select name="transport_mode" id="f-transport-mode" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+                        <option value="AIR">✈️ AIR (Pesawat Kargo)</option>
+                        <option value="ROAD">🚛 ROAD (Truk Logistik Darat)</option>
+                        <option value="SEA" selected>🚢 SEA (Kapal Laut)</option>
+                        <option value="MULTI_MODAL">🔄 MULTI_MODAL (Intermodal)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Kategori Barang *
+                    </label>
+                    <select name="cargo_category" id="f-cargo-category" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+                        <option value="AUTOMOTIVE">🚗 Komponen Otomotif & Powertrain</option>
+                        <option value="ELECTRONICS">🔌 Semikonduktor & Elektronik</option>
+                        <option value="EV_BATTERY">⚡ Baterai Kendaraan Listrik (EV)</option>
+                        <option value="PRECISION_TECH">🎯 Sensor LiDAR & ADAS Presisi</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -124,12 +148,20 @@
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
                 3. Cargo Specifications (Spesifikasi Muatan Kargo)
             </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Cargo Type / Category *
+                        Cargo Type / Detail Muatan *
                     </label>
-                    <input name="cargo_type" placeholder="e.g. Industrial Electronics, Textile" required
+                    <input name="cargo_type" placeholder="e.g. Microchips, Powertrain Parts" required
+                           class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Nama / Registrasi Armada (Vehicle ID)
+                    </label>
+                    <input name="vehicle_identifier" placeholder="e.g. Boeing 777F #PK-CRG, Scania R500"
                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
                 </div>
 
@@ -362,6 +394,9 @@ document.getElementById('shipment-form').addEventListener('submit', async (e) =>
     const payload = {
         customer_id: form.get('customer_id'),
         carrier_id: form.get('carrier_id'),
+        transport_mode: form.get('transport_mode') || 'SEA',
+        cargo_category: form.get('cargo_category') || 'AUTOMOTIVE',
+        vehicle_identifier: form.get('vehicle_identifier') || null,
         origin_location_id: form.get('origin_location_id'),
         destination_location_id: form.get('destination_location_id'),
         cargo_type: form.get('cargo_type'),

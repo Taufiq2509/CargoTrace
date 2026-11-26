@@ -33,7 +33,7 @@ class TrackingService
     /** Full chronological timeline for a shipment. */
     public function timeline(Shipment $shipment)
     {
-        return $shipment->trackingEvents()->with('location')->orderBy('event_time')->get();
+        return $shipment->trackingEvents()->with(['location', 'creator'])->orderBy('event_time')->get();
     }
 
     /**
@@ -43,8 +43,10 @@ class TrackingService
     public function currentLocation(Shipment $shipment): ?TrackingEvent
     {
         return $shipment->trackingEvents()
-            ->whereNotNull('latitude')
-            ->orWhereNotNull('location_id')
+            ->where(function ($q) {
+                $q->whereNotNull('latitude')
+                  ->orWhereNotNull('location_id');
+            })
             ->orderByDesc('event_time')
             ->first();
     }

@@ -10,7 +10,7 @@ class Carrier extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'code', 'contact_email', 'contact_phone', 'is_active'];
+    protected $fillable = ['name', 'code', 'transport_mode', 'contact_email', 'contact_phone', 'is_active'];
 
     protected function casts(): array
     {

@@ -25,9 +25,14 @@ class CarrierController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:50', 'unique:carriers,code'],
+            'transport_mode' => ['nullable', 'string', 'in:SEA,AIR,ROAD,MULTI_MODAL'],
             'contact_email' => ['nullable', 'email'],
             'contact_phone' => ['nullable', 'string', 'max:30'],
         ]);
+
+        if (empty($data['transport_mode'])) {
+            $data['transport_mode'] = 'SEA';
+        }
 
         return response()->json(Carrier::create($data), 201);
     }

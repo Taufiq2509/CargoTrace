@@ -41,34 +41,49 @@
     <style>
         [x-cloak] { display: none !important; }
         body { font-family: 'Inter', sans-serif; }
+
+        /* Lock sidebar: no scrollbar, no internal scrolling */
+        aside, #sidebar-nav {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
+        aside::-webkit-scrollbar, #sidebar-nav::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-[#EEF2F6] text-slate-800 antialiased">
     <div class="flex min-h-screen">
         <!-- Sidebar -->
-        <aside class="hidden w-60 shrink-0 flex-col bg-[#0B1727] text-slate-300 lg:flex select-none">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3 px-6 py-6">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0092B3] text-white shadow-sm">
-                    <!-- Cargo Ship SVG Icon -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1"/>
-                        <path d="M4 17 2 11h20l-2 6"/>
-                        <path d="M6 11V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/>
-                        <path d="M10 8h4"/>
-                    </svg>
-                </span>
-                <span class="text-xl font-bold tracking-tight text-white">CargoTrace</span>
+        <aside class="hidden w-60 shrink-0 flex-col justify-between bg-[#0B1727] text-slate-300 lg:flex select-none h-screen sticky top-0 overflow-hidden overscroll-none">
+            <div class="flex flex-col min-h-0 overflow-hidden">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 px-5 py-4 border-b border-white/5 shrink-0">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0092B3] text-white shadow-sm shrink-0">
+                        <!-- Cargo Ship SVG Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1"/>
+                            <path d="M4 17 2 11h20l-2 6"/>
+                            <path d="M6 11V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/>
+                            <path d="M10 8h4"/>
+                        </svg>
+                    </span>
+                    <span class="text-xl font-bold tracking-tight text-white">CargoTrace</span>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav id="sidebar-nav" class="mt-2 space-y-0.5 px-2.5 overflow-hidden">
+                    <!-- Links dynamically rendered or fallbacks -->
+                </nav>
             </div>
 
-            <!-- Navigation Links -->
-            <nav id="sidebar-nav" class="mt-2 flex-1 space-y-1.5 px-3">
-                <!-- Links dynamically rendered or fallbacks -->
-            </nav>
-
             <!-- Bottom: Logs Out -->
-            <div class="p-4 border-t border-white/5">
-                <button id="nav-logout" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+            <div class="p-3 border-t border-white/5 shrink-0">
+                <button id="nav-logout" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>
                         <path d="M12 2v6"/>
@@ -81,7 +96,7 @@
         <!-- Main Content Area -->
         <div class="flex min-h-screen flex-1 flex-col overflow-hidden">
             <!-- Topbar -->
-            <header class="flex h-16 items-center justify-between bg-[#EEF2F6] px-6 pt-4 pb-2">
+            <header class="relative z-[1050] flex h-16 items-center justify-between bg-[#EEF2F6] px-6 pt-4 pb-2">
                 <!-- Mobile brand & Page Title -->
                 <div class="flex items-center gap-4">
                     <div class="flex items-center gap-2 lg:hidden">
@@ -116,7 +131,7 @@
                         </button>
 
                         <!-- Notifications Dropdown Panel -->
-                        <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white shadow-2xl border border-slate-200/80 z-50 overflow-hidden text-slate-800 animate-in fade-in slide-in-from-top-2 duration-150">
+                        <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white shadow-2xl border border-slate-200/80 z-[1100] overflow-hidden text-slate-800 animate-in fade-in slide-in-from-top-2 duration-150">
                             <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-sm text-slate-900">In-App Notifications</span>
@@ -147,7 +162,7 @@
                         </button>
 
                         <!-- User Profile Dropdown Menu Panel -->
-                        <div id="user-menu-panel" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white shadow-2xl border border-slate-200/80 z-50 overflow-hidden text-slate-800 animate-in fade-in slide-in-from-top-2 duration-150">
+                        <div id="user-menu-panel" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white shadow-2xl border border-slate-200/80 z-[1100] overflow-hidden text-slate-800 animate-in fade-in slide-in-from-top-2 duration-150">
                             <!-- User Header Card -->
                             <div class="p-4 bg-gradient-to-r from-slate-50 to-slate-100/80 border-b border-slate-100">
                                 <div class="flex items-center gap-3">
@@ -203,14 +218,14 @@
             </header>
 
             <!-- Page Body -->
-            <main class="flex-1 px-6 py-4 overflow-y-auto">
+            <main class="relative z-0 flex-1 px-6 py-4 overflow-y-auto">
                 @yield('content')
             </main>
         </div>
     </div>
 
     <!-- User Profile Details Modal -->
-    <div id="user-profile-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto flex items-center justify-center animate-in fade-in duration-150">
+    <div id="user-profile-modal" class="fixed inset-0 z-[9999] hidden bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto flex items-center justify-center animate-in fade-in duration-150">
         <div class="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-100 my-auto text-slate-900">
             <div class="bg-gradient-to-br from-[#0F1E36] to-[#103E5C] p-6 text-white text-center relative">
                 <button type="button" onclick="closeProfileModal()" class="absolute top-4 right-4 text-white/70 hover:text-white rounded-full p-1 transition-colors cursor-pointer">
@@ -266,13 +281,14 @@
         const ALL_NAV_ITEMS = [
             { href: '/dashboard', label: 'Dashboard', icon: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>', roles: ['admin', 'operator', 'customer'] },
             { href: '/shipments', label: 'Shipments', customerLabel: 'My Shipments', icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>', roles: ['admin', 'operator', 'customer'] },
-            { href: '/tracking', label: 'Tracking', icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>', roles: ['admin', 'operator'] },
-            { href: '/exceptions', label: 'Exceptions', icon: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>', roles: ['admin', 'operator'] },
+            { href: '/tracking', label: 'Tracking', customerLabel: 'Track Cargo', icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>', roles: ['admin', 'operator', 'customer'] },
+            { href: '/exceptions', label: 'Exceptions', customerLabel: 'Exceptions', icon: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>', roles: ['admin', 'operator', 'customer'] },
             { href: '/carriers', label: 'Carriers', icon: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', roles: ['admin'] },
             { href: '/users', label: 'User & Config', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', roles: ['admin'] },
             { href: '/reports', label: 'Reports', icon: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>', roles: ['admin'] },
             { href: '/audit-logs', label: 'Audit Logs', icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>', roles: ['admin'] },
             { href: '/notifications', label: 'Notifications', icon: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', roles: ['admin', 'operator', 'customer'] },
+            { href: '/weather', label: 'Weather', icon: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>', roles: ['admin', 'operator', 'customer'] },
             { href: '/currency', label: 'Currency', icon: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>', roles: ['admin', 'operator', 'customer'] },
             { href: '/news', label: 'World News', icon: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>', roles: ['admin', 'operator', 'customer'] },
         ];
@@ -282,8 +298,7 @@
             '/audit-logs': ['admin'],
             '/carriers': ['admin'],
             '/reports': ['admin'],
-            '/exceptions': ['operator', 'admin'],
-            '/tracking': ['operator', 'admin'],
+            '/exceptions': ['operator', 'admin', 'customer'],
             '/shipments/create': ['admin', 'operator'],
         };
 
@@ -318,7 +333,7 @@
                                 <ul class="list-disc list-inside space-y-1.5 text-slate-600">
                                     <li><strong>Administrator:</strong> Kelola user, carrier, lokasi, audit log, serta seluruh shipment & dashboard.</li>
                                     <li><strong>Logistics Operator:</strong> Buat & perbarui shipment, tambah tracking event, kelola exception, dan shipment operasional.</li>
-                                    <li><strong>Customer:</strong> Hanya melihat data kargo miliknya (rute asal-tujuan, manifest muatan, dan estimasi jadwal tiba/ETA). Riwayat perjalanan operasional dan status teknis kargo disembunyikan sesuai kebijakan privasi.</li>
+                                    <li><strong>Customer:</strong> Hanya melihat shipment miliknya, status/ETA/timeline, route peta, serta notifikasi kargo miliknya.</li>
                                 </ul>
                             </div>
                             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -357,17 +372,31 @@
                 const label = (userRole === 'customer' && item.customerLabel) ? item.customerLabel : item.label;
 
                 return `
-                    <a href="${item.href}" class="flex items-center gap-3.5 rounded-xl px-4 py-3 text-sm transition-colors ${activeClasses}">
+                    <a href="${item.href}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition-colors ${activeClasses}">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             ${item.icon}
                         </svg>
-                        <span>${label}</span>
+                        <span class="truncate">${label}</span>
                     </a>
                 `;
             }).join('');
         }
 
         renderSidebar();
+
+        // Fungsi Not-Scroll Sidebar: kunci dan batalkan scroll mouse wheel dan drag sentuh pada sidebar
+        const sidebarAside = document.querySelector('aside');
+        if (sidebarAside) {
+            sidebarAside.addEventListener('wheel', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }, { passive: false });
+
+            sidebarAside.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }, { passive: false });
+        }
 
         // User Profile Dropdown & State Management
         const userMenuBtn = document.getElementById('user-menu-btn');

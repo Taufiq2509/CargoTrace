@@ -28,7 +28,7 @@
         </button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
         <!-- Search Keyword -->
         <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nomor Kargo / Kata Kunci</label>
@@ -36,8 +36,32 @@
                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-cyan-500 focus:outline-none">
         </div>
 
+        <!-- Transport Mode Filter -->
+        <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Moda Transportasi</label>
+            <select id="f-mode" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
+                <option value="">Semua Moda Transportasi</option>
+                <option value="AIR">✈️ AIR (Pesawat Kargo)</option>
+                <option value="ROAD">🚛 ROAD (Truk Logistik Darat)</option>
+                <option value="SEA">🚢 SEA (Kapal Laut)</option>
+                <option value="MULTI_MODAL">🔄 MULTI_MODAL (Intermodal)</option>
+            </select>
+        </div>
+
+        <!-- Cargo Category Filter -->
+        <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori Kargo</label>
+            <select id="f-category" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
+                <option value="">Semua Kategori Kargo</option>
+                <option value="AUTOMOTIVE">🚗 Komponen Otomotif</option>
+                <option value="ELECTRONICS">🔌 Semikonduktor & Elektronik</option>
+                <option value="EV_BATTERY">⚡ Baterai Kendaraan Listrik (EV)</option>
+                <option value="PRECISION_TECH">🎯 Sensor LiDAR & ADAS Presisi</option>
+            </select>
+        </div>
+
         <!-- Status Filter -->
-        <div id="status-filter-wrapper">
+        <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status Pengiriman</label>
             <select id="f-status" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
                 <option value="">Semua Status</option>
@@ -52,7 +76,7 @@
 
         <!-- Carrier Filter -->
         <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ocean Carrier (Maskapai)</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Carrier Mitra</label>
             <select id="f-carrier" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
                 <option value="">Semua Carrier</option>
             </select>
@@ -69,19 +93,19 @@
             </select>
         </div>
 
-        <!-- Origin Port Filter -->
+        <!-- Origin Hub Filter -->
         <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pelabuhan Asal (Origin)</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lokasi Asal (Origin Hub)</label>
             <select id="f-origin" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
-                <option value="">Semua Pelabuhan Asal</option>
+                <option value="">Semua Lokasi Asal</option>
             </select>
         </div>
 
-        <!-- Destination Port Filter -->
+        <!-- Destination Hub Filter -->
         <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pelabuhan Tujuan (Destination)</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lokasi Tujuan (Dest Hub)</label>
             <select id="f-destination" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
-                <option value="">Semua Pelabuhan Tujuan</option>
+                <option value="">Semua Lokasi Tujuan</option>
             </select>
         </div>
 
@@ -101,14 +125,14 @@
             </div>
             <label class="inline-flex items-center gap-1.5 pb-2 text-xs text-slate-700 cursor-pointer select-none">
                 <input id="f-delayed" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
-                <span class="font-medium">Delayed only</span>
+                <span class="font-medium whitespace-nowrap">Delayed only</span>
             </label>
         </div>
     </div>
 </div>
 
 <!-- Shipments Table -->
-<div id="shipments-table" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"></div>
+<div id="shipments-table" class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm"></div>
 
 <!-- Pagination -->
 <div id="pagination" class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500"></div>
@@ -124,9 +148,7 @@ const pageDesc = document.getElementById('shipments-page-desc');
 
 if (role === 'customer') {
     if (pageTitle) pageTitle.textContent = 'My Shipments (Pengiriman Kargo Saya)';
-    if (pageDesc) pageDesc.textContent = 'Daftar pengiriman kargo milik akun Anda dengan rute pelabuhan, estimasi tiba (ETA), dan rincian muatan komoditas.';
-    const statusWrap = document.getElementById('status-filter-wrapper');
-    if (statusWrap) statusWrap.classList.add('hidden');
+    if (pageDesc) pageDesc.textContent = 'Daftar pengiriman kargo milik akun Anda dengan status perjalanan, estimasi tiba (ETA), dan rute laut.';
 } else if (role === 'operator') {
     if (pageTitle) pageTitle.textContent = 'Operational Shipments (Pengiriman Operasional)';
     if (pageDesc) pageDesc.textContent = 'Kelola pengiriman operasional, perbarui status kargo, dan rekam riwayat tracking perjalanan.';
@@ -198,6 +220,8 @@ async function loadShipments(page = 1) {
     const params = {
         search: document.getElementById('f-search').value.trim(),
         status: document.getElementById('f-status').value,
+        transport_mode: document.getElementById('f-mode')?.value || '',
+        cargo_category: document.getElementById('f-category')?.value || '',
         carrier_id: document.getElementById('f-carrier').value,
         origin_location_id: document.getElementById('f-origin').value,
         destination_location_id: document.getElementById('f-destination').value,
@@ -215,121 +239,87 @@ async function loadShipments(page = 1) {
         const shipments = res.data || [];
         const meta = res.meta || {};
 
-        let tableHtml = '';
+        const rows = shipments.map(s => {
+            const mode = (s.transport_mode || 'SEA').toUpperCase();
+            const modeIcon = mode === 'AIR' ? '✈️' : (mode === 'ROAD' ? '🚛' : '🚢');
+            const modeBg = mode === 'AIR' ? 'bg-purple-100 text-purple-800 border-purple-200' : (mode === 'ROAD' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-sky-100 text-sky-800 border-sky-200');
 
-        if (role === 'customer') {
-            const rows = shipments.map(s => `
-                <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
-                    <td class="px-5 py-3.5 text-xs font-bold">
-                        <a class="text-cyan-700 hover:text-cyan-900 hover:underline flex items-center gap-1.5" href="/shipments/${s.id}">
-                            <span>📦</span>
-                            <span>${s.shipment_number}</span>
-                        </a>
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-slate-600">
-                        <span class="font-bold text-slate-800">[${s.origin?.code || 'PORT'}]</span> ${s.origin?.city || '—'}
-                        <span class="text-slate-400 mx-1">➔</span>
-                        <span class="font-bold text-slate-800">[${s.destination?.code || 'PORT'}]</span> ${s.destination?.city || '—'}
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-slate-700">${s.carrier ? s.carrier.name : '—'}</td>
-                    <td class="px-5 py-3.5 text-xs text-slate-700 font-medium">${s.cargo_type || '—'}</td>
-                    <td class="px-5 py-3.5 text-xs">
-                        ${s.is_delayed
-                            ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-                                ⚠️ Delayed (${s.delay_severity || 'HIGH'})
-                               </span>`
-                            : `<span class="inline-flex items-center gap-1 font-medium text-emerald-600">
-                                ✓ On Time SLA
-                               </span>`
-                        }
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-slate-700 font-mono">
-                        ${s.estimated_arrival ? new Date(s.estimated_arrival).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : (s.expected_arrival ? new Date(s.expected_arrival).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '—')}
-                    </td>
-                    <td class="px-5 py-3.5 text-right text-xs">
-                        <a href="/shipments/${s.id}" class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-medium transition-colors">
-                            Details →
-                        </a>
-                    </td>
-                </tr>
-            `).join('');
+            const CAT_ICONS = {
+                AUTOMOTIVE: '🚗',
+                ELECTRONICS: '🔌',
+                EV_BATTERY: '⚡',
+                PRECISION_TECH: '🎯',
+            };
+            const catIcon = CAT_ICONS[s.cargo_category] || '📦';
+            const catLabel = s.cargo_category ? s.cargo_category.replace('_', ' ') : 'AUTOMOTIVE';
 
-            tableHtml = `
-                <table class="w-full min-w-[750px] text-left">
-                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        <tr>
-                            <th class="px-5 py-3">Shipment #</th>
-                            <th class="px-5 py-3">Route (Origin ➔ Dest)</th>
-                            <th class="px-5 py-3">Carrier</th>
-                            <th class="px-5 py-3">Cargo Type</th>
-                            <th class="px-5 py-3">SLA Status</th>
-                            <th class="px-5 py-3">Estimated Arrival (ETA)</th>
-                            <th class="px-5 py-3 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="7" class="p-8 text-center text-slate-400 text-xs">Tidak ada data kargo yang sesuai dengan filter.</td></tr>'}</tbody>
-                </table>
+            return `
+            <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
+                <td class="px-5 py-3.5 text-xs font-bold whitespace-nowrap">
+                    <a class="text-cyan-700 hover:text-cyan-900 hover:underline inline-flex items-center gap-1.5 whitespace-nowrap" href="/shipments/${s.id}">
+                        <span class="rounded px-1.5 py-0.5 text-[10px] font-bold border ${modeBg}">${modeIcon}</span>
+                        <span>${s.shipment_number}</span>
+                    </a>
+                </td>
+                <td class="px-5 py-3.5 text-xs text-slate-700 font-medium whitespace-nowrap">
+                    <div>${s.customer ? s.customer.name : '—'}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">${s.vehicle_identifier ? s.vehicle_identifier.split(' ')[0] : ''}</div>
+                </td>
+                <td class="px-5 py-3.5 text-xs text-slate-600 whitespace-nowrap">
+                    <span class="font-bold text-slate-800">[${s.origin?.code || 'HUB'}]</span> ${s.origin?.city || '—'}
+                    <span class="text-slate-400 mx-1">➔</span>
+                    <span class="font-bold text-slate-800">[${s.destination?.code || 'HUB'}]</span> ${s.destination?.city || '—'}
+                </td>
+                <td class="px-5 py-3.5 text-xs text-slate-700 whitespace-nowrap">
+                    <div>${s.carrier ? s.carrier.name : '—'}</div>
+                    <div class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                        <span>${catIcon}</span>
+                        <span>${catLabel}</span>
+                    </div>
+                </td>
+                <td class="px-5 py-3.5 whitespace-nowrap">${statusBadge(s.current_status)}</td>
+                <td class="px-5 py-3.5 text-xs whitespace-nowrap">
+                    ${s.is_delayed
+                        ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                            ⚠️ Delayed (${s.delay_severity || 'HIGH'})
+                           </span>`
+                        : `<span class="inline-flex items-center gap-1 font-medium text-emerald-600">
+                            ✓ On Time
+                           </span>`
+                    }
+                </td>
+                <td class="px-5 py-3.5 text-xs text-slate-500 font-mono whitespace-nowrap">
+                    ${s.open_exceptions_count > 0
+                        ? `<span class="font-bold text-rose-600">${s.open_exceptions_count} Open</span>`
+                        : `<span class="text-slate-400">0</span>`}
+                </td>
+                <td class="px-5 py-3.5 text-right text-xs whitespace-nowrap">
+                    <a href="/shipments/${s.id}" class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-medium transition-colors">
+                        Details →
+                    </a>
+                </td>
+            </tr>
             `;
-        } else {
-            const rows = shipments.map(s => `
-                <tr class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
-                    <td class="px-5 py-3.5 text-xs font-bold">
-                        <a class="text-cyan-700 hover:text-cyan-900 hover:underline flex items-center gap-1.5" href="/shipments/${s.id}">
-                            <span>📦</span>
-                            <span>${s.shipment_number}</span>
-                        </a>
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-slate-700 font-medium">${s.customer ? s.customer.name : '—'}</td>
-                    <td class="px-5 py-3.5 text-xs text-slate-600">
-                        <span class="font-bold text-slate-800">[${s.origin?.code || 'PORT'}]</span> ${s.origin?.city || '—'}
-                        <span class="text-slate-400 mx-1">➔</span>
-                        <span class="font-bold text-slate-800">[${s.destination?.code || 'PORT'}]</span> ${s.destination?.city || '—'}
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-slate-700">${s.carrier ? s.carrier.name : '—'}</td>
-                    <td class="px-5 py-3.5">${statusBadge(s.current_status)}</td>
-                    <td class="px-5 py-3.5 text-xs">
-                        ${s.is_delayed
-                            ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-                                ⚠️ Delayed (${s.delay_severity || 'HIGH'})
-                               </span>`
-                            : `<span class="inline-flex items-center gap-1 font-medium text-emerald-600">
-                                ✓ On Time
-                               </span>`
-                        }
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-slate-500 font-mono">
-                        ${s.open_exceptions_count > 0
-                            ? `<span class="font-bold text-rose-600">${s.open_exceptions_count} Open</span>`
-                            : `<span class="text-slate-400">0</span>`}
-                    </td>
-                    <td class="px-5 py-3.5 text-right text-xs">
-                        <a href="/shipments/${s.id}" class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 font-medium transition-colors">
-                            Details →
-                        </a>
-                    </td>
-                </tr>
-            `).join('');
+        }).join('');
 
-            tableHtml = `
-                <table class="w-full min-w-[850px] text-left">
-                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        <tr>
-                            <th class="px-5 py-3">Shipment #</th>
-                            <th class="px-5 py-3">Customer</th>
-                            <th class="px-5 py-3">Route (Origin ➔ Dest)</th>
-                            <th class="px-5 py-3">Carrier</th>
-                            <th class="px-5 py-3">Status</th>
-                            <th class="px-5 py-3">SLA Status</th>
-                            <th class="px-5 py-3">Exceptions</th>
-                            <th class="px-5 py-3 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">Tidak ada data kargo yang sesuai dengan filter.</td></tr>'}</tbody>
-                </table>
-            `;
-        }
+        document.getElementById('shipments-table').innerHTML = `
+            <table class="w-full min-w-[950px] text-left">
+                <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 whitespace-nowrap">Shipment #</th>
+                        <th class="px-5 py-3 whitespace-nowrap">Customer</th>
+                        <th class="px-5 py-3 whitespace-nowrap">Route (Origin ➔ Dest)</th>
+                        <th class="px-5 py-3 whitespace-nowrap">Carrier</th>
+                        <th class="px-5 py-3 whitespace-nowrap">Status</th>
+                        <th class="px-5 py-3 whitespace-nowrap">SLA Status</th>
+                        <th class="px-5 py-3 whitespace-nowrap">Exceptions</th>
+                        <th class="px-5 py-3 text-right whitespace-nowrap min-w-[100px]">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">${rows || '<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">Tidak ada data kargo yang sesuai dengan filter.</td></tr>'}</tbody>
+            </table>
+        `;
 
-        document.getElementById('shipments-table').innerHTML = tableHtml;
         renderPagination(meta);
     } catch (err) {
         document.getElementById('shipments-table').innerHTML = `<p class="p-6 text-center text-xs text-rose-600">${err.message}</p>`;
@@ -376,14 +366,17 @@ function renderPagination(meta) {
     });
 });
 
-['f-status', 'f-carrier', 'f-origin', 'f-destination', 'f-sort', 'f-delayed'].forEach(id => {
-    document.getElementById(id).addEventListener('change', () => loadShipments(1));
+['f-status', 'f-mode', 'f-category', 'f-carrier', 'f-origin', 'f-destination', 'f-sort', 'f-delayed'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => loadShipments(1));
 });
 
 // Reset Filter Button
 document.getElementById('btn-reset-filters').addEventListener('click', () => {
     document.getElementById('f-search').value = '';
     document.getElementById('f-status').value = '';
+    if (document.getElementById('f-mode')) document.getElementById('f-mode').value = '';
+    if (document.getElementById('f-category')) document.getElementById('f-category').value = '';
     document.getElementById('f-carrier').value = '';
     document.getElementById('f-origin').value = '';
     document.getElementById('f-destination').value = '';
@@ -393,6 +386,21 @@ document.getElementById('btn-reset-filters').addEventListener('click', () => {
     document.getElementById('f-sort').value = 'created_at:desc';
     loadShipments(1);
 });
+
+// Read initial URL query parameters
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('delayed_only') === '1' || urlParams.get('delayed') === '1') {
+    const fDelayed = document.getElementById('f-delayed');
+    if (fDelayed) fDelayed.checked = true;
+}
+if (urlParams.get('status')) {
+    const fStatus = document.getElementById('f-status');
+    if (fStatus) fStatus.value = urlParams.get('status');
+}
+if (urlParams.get('search')) {
+    const fSearch = document.getElementById('f-search');
+    if (fSearch) fSearch.value = urlParams.get('search');
+}
 
 loadShipments(1);
 </script>

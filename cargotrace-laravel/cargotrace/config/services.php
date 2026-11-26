@@ -36,4 +36,10 @@ return [
         'key' => env('OPENWEATHER_API_KEY'),
     ],
 
+    // CargoTrace addition: external GNews API (https://gnews.io) for global & national maritime intelligence.
+    'gnews' => [
+        'key' => env('GNEWS_API_KEY'),
+        'endpoint' => env('GNEWS_ENDPOINT', 'https://gnews.io/api/v4'),
+    ],
+
 ];

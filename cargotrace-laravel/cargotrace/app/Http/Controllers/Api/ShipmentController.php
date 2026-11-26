@@ -40,7 +40,7 @@ class ShipmentController extends Controller
             $query->where('shipment_number', 'like', "%{$search}%");
         }
 
-        if (!$user->isCustomer() && ($status = $request->query('status'))) {
+        if ($status = $request->query('status')) {
             $query->where('current_status', $status);
         }
 
@@ -54,6 +54,14 @@ class ShipmentController extends Controller
 
         if ($destinationId = $request->query('destination_location_id')) {
             $query->where('destination_location_id', $destinationId);
+        }
+
+        if ($transportMode = $request->query('transport_mode')) {
+            $query->where('transport_mode', strtoupper($transportMode));
+        }
+
+        if ($cargoCategory = $request->query('cargo_category')) {
+            $query->where('cargo_category', strtoupper($cargoCategory));
         }
 
         if ($request->boolean('delayed_only')) {

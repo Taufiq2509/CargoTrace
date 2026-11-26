@@ -83,18 +83,33 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        // Live map routes: in-transit vessels currently navigating oceanic lanes
+        // Live map routes: in-transit multi-modal fleet (ocean, air, road) navigating corridors
         $mapRoutes = (clone $base)
             ->with([
-                'origin:id,code,name,city,country,latitude,longitude',
-                'destination:id,code,name,city,country,latitude,longitude',
-                'carrier:id,name,code',
+                'origin:id,code,name,city,country,latitude,longitude,type',
+                'destination:id,code,name,city,country,latitude,longitude,type',
+                'carrier:id,name,code,transport_mode',
                 'customer:id,name',
             ])
             ->where('current_status', Shipment::STATUS_IN_TRANSIT)
             ->orderByDesc('is_delayed')
-            ->limit(20)
-            ->get(['id', 'shipment_number', 'customer_id', 'carrier_id', 'origin_location_id', 'destination_location_id', 'cargo_type', 'is_delayed', 'delay_minutes', 'delay_severity', 'estimated_arrival']);
+            ->limit(40)
+            ->get([
+                'id',
+                'shipment_number',
+                'customer_id',
+                'carrier_id',
+                'origin_location_id',
+                'destination_location_id',
+                'cargo_type',
+                'transport_mode',
+                'cargo_category',
+                'vehicle_identifier',
+                'is_delayed',
+                'delay_minutes',
+                'delay_severity',
+                'estimated_arrival',
+            ]);
 
         // Deterministic metrics computed from actual live data
         $delayRate = $total > 0 ? round(($delayed / $total) * 100, 1) : 0.0;
@@ -107,17 +122,17 @@ class DashboardController extends Controller
             'is_customer' => $user->isCustomer(),
             'total_shipments' => $total,
             'operational_shipments' => $operationalShipments,
-            'in_transit' => $user->isCustomer() ? null : $inTransit,
-            'delivered' => $user->isCustomer() ? null : $delivered,
+            'in_transit' => $inTransit,
+            'delivered' => $delivered,
             'delayed' => $delayed,
-            'booked' => $user->isCustomer() ? null : $booked,
-            'picked_up' => $user->isCustomer() ? null : $pickedUp,
-            'created_count' => $user->isCustomer() ? null : $created,
-            'cancelled' => $user->isCustomer() ? null : $cancelled,
+            'booked' => $booked,
+            'picked_up' => $pickedUp,
+            'created_count' => $created,
+            'cancelled' => $cancelled,
             'delay_rate' => $delayRate,
             'on_time_delivery_rate' => $onTimeDeliveryRate,
             'open_exceptions' => $openExceptions,
-            'shipments_by_status' => $user->isCustomer() ? [] : $byStatus,
+            'shipments_by_status' => $byStatus,
             'shipments_by_carrier' => $byCarrier,
             'delay_rate_by_carrier' => $delayRateByCarrier,
             'delay_threshold_hours' => config('cargotrace.delay_threshold_hours', 12),

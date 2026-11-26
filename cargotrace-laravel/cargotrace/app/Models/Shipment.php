@@ -22,10 +22,23 @@ class Shipment extends Model
 
     public const TERMINAL_STATUSES = [self::STATUS_DELIVERED, self::STATUS_CANCELLED];
 
+    // Multi-modal transport modes
+    public const MODE_ROAD = 'ROAD';
+    public const MODE_SEA = 'SEA';
+    public const MODE_AIR = 'AIR';
+    public const MODE_MULTI_MODAL = 'MULTI_MODAL';
+
+    // Automotive & Electronics specialized cargo categories
+    public const CATEGORY_AUTOMOTIVE = 'AUTOMOTIVE';
+    public const CATEGORY_ELECTRONICS = 'ELECTRONICS';
+    public const CATEGORY_EV_BATTERY = 'EV_BATTERY';
+    public const CATEGORY_PRECISION_TECH = 'PRECISION_TECH';
+
     protected $fillable = [
         'shipment_number', 'customer_id', 'carrier_id',
         'origin_location_id', 'destination_location_id',
-        'cargo_type', 'weight_kg', 'volume_cbm',
+        'cargo_type', 'transport_mode', 'cargo_category', 'vehicle_identifier',
+        'weight_kg', 'volume_cbm',
         'expected_departure', 'expected_arrival', 'estimated_arrival',
         'current_status', 'is_delayed', 'delay_minutes', 'delay_severity',
         'created_by',

@@ -60,15 +60,29 @@ const CargoTraceApi = (() => {
     }
 
     let response;
-    try {
-      response = await fetch(url, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : null,
-      });
-    } catch (networkError) {
-      // Network failure (server down, offline, etc.) must not crash the page.
-      throw { status: 0, message: 'Network error — could not reach the server.', errors: {} };
+    let attempts = 0;
+    const maxAttempts = method === 'GET' ? 2 : 1;
+
+    while (attempts < maxAttempts) {
+      try {
+        attempts++;
+        response = await fetch(url, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : null,
+        });
+        break;
+      } catch (networkError) {
+        if (attempts >= maxAttempts) {
+          // Network failure (server down, offline, etc.) must not crash the page.
+          throw {
+            status: 0,
+            message: 'Network error — could not reach the server (Pastikan server aktif di http://127.0.0.1:8000).',
+            errors: {}
+          };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      }
     }
 
     if (response.status === 401 && !isAuthRoute) {

@@ -15,7 +15,7 @@ class PortService
      * Comprehensive International Seaport Registry with verified UN/LOCODE,
      * accurate geographic GPS coordinates, and maritime hub tier.
      */
-    private const MAJOR_WORLD_PORTS = [
+    public const MAJOR_WORLD_PORTS = [
         // Southeast Asia & Indonesia
         ['code' => 'IDTPP', 'name' => 'Tanjung Priok Port', 'city' => 'Jakarta', 'country' => 'Indonesia', 'continent' => 'Asia', 'latitude' => -6.1045, 'longitude' => 106.8800, 'tier' => 'MAJOR_HUB', 'type' => 'port'],
         ['code' => 'IDSUB', 'name' => 'Tanjung Perak Port', 'city' => 'Surabaya', 'country' => 'Indonesia', 'continent' => 'Asia', 'latitude' => -7.1982, 'longitude' => 112.7328, 'tier' => 'REGIONAL_HUB', 'type' => 'port'],
@@ -93,6 +93,10 @@ class PortService
         ['code' => 'NZAKL', 'name' => 'Ports of Auckland', 'city' => 'Auckland', 'country' => 'New Zealand', 'continent' => 'Oceania', 'latitude' => -36.8485, 'longitude' => 174.7633, 'tier' => 'MAJOR_HUB', 'type' => 'port'],
     ];
 
+    public function __construct(
+        private readonly ?WeatherService $weatherService = null,
+    ) {}
+
     /**
      * Retrieve all world seaports merged with live database records,
      * online web API data, and calculated active vessel shipments.
@@ -125,11 +129,11 @@ class PortService
             $destCount = $activeDests[$loc->id] ?? 0;
             $totalActiveShipments = $originCount + $destCount;
 
-            // Generate realistic real-time maritime weather data for port
+            // Live real-time maritime weather data for port
             $lat = (float) $loc->latitude;
-            $tempC = round(20 + 8 * cos(deg2rad($lat)) + sin($lat * 0.1) * 3, 1);
-            $windKnots = round(8 + (abs(sin($loc->id * 1.7)) * 14), 1);
-            $condition = $windKnots > 18 ? 'Breezy / Moderate Sea' : 'Calm / Gentle Breeze';
+            $lng = (float) $loc->longitude;
+            $ws = $this->weatherService ?? app(WeatherService::class);
+            $liveW = $ws->current($lat, $lng);
 
             $result[] = [
                 'id' => $loc->id,
@@ -138,15 +142,16 @@ class PortService
                 'city' => $loc->city,
                 'country' => $loc->country,
                 'continent' => $meta['continent'] ?? $this->inferContinent($loc->country),
-                'latitude' => (float) $loc->latitude,
-                'longitude' => (float) $loc->longitude,
+                'latitude' => $lat,
+                'longitude' => $lng,
                 'tier' => $meta['tier'] ?? 'COMMERCIAL_PORT',
                 'active_shipments' => $totalActiveShipments,
-                'weather' => [
-                    'temperature_c' => $tempC,
-                    'wind_knots' => $windKnots,
-                    'condition' => $condition,
-                    'sea_state' => $windKnots > 18 ? 'Sea State 3 (Slight-Moderate)' : 'Sea State 2 (Calm)',
+                'weather' => $liveW ?? [
+                    'temperature_c' => 26.0,
+                    'wind_knots' => 12.0,
+                    'condition' => 'Calm / Gentle Breeze',
+                    'wave_height_m' => 0.9,
+                    'sea_state' => 'Sea State 2 (Calm)',
                 ],
             ];
         }

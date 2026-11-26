@@ -39,3 +39,7 @@ test('login fails with invalid credentials', function () {
 test('protected endpoints reject unauthenticated requests', function () {
     $this->getJson('/api/shipments')->assertUnauthorized();
 });
+
+test('login page loads successfully without errors', function () {
+    $this->get('/login')->assertOk();
+});
