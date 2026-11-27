@@ -282,53 +282,56 @@ class ShipmentSeeder extends Seeder
         }
 
         // -------------------------------------------------------------
-        // IN-APP NOTIFICATIONS (Demo alerts for operator/admin)
+        // IN-APP NOTIFICATIONS (Demo alerts for all admin & operator accounts)
         // -------------------------------------------------------------
-        Notification::create([
-            'user_id' => $admin->id,
-            'type' => 'EXCEPTION_OPENED',
-            'title' => 'Customs Hold Alert',
-            'message' => 'Shipment SHP-' . $year . '-001284 detained by customs at Port of Los Angeles. Expected delay exceeds 12h threshold.',
-            'is_read' => false,
-            'related_type' => Shipment::class,
-            'related_id' => $s1->id,
-            'created_at' => $now->copy()->subMinutes(14),
-            'updated_at' => $now->copy()->subMinutes(14),
-        ]);
+        $staffUsers = User::whereIn('role', ['admin', 'operator'])->get();
+        foreach ($staffUsers as $staff) {
+            Notification::create([
+                'user_id' => $staff->id,
+                'type' => 'EXCEPTION_OPENED',
+                'title' => 'Kendala Bea Cukai (Customs Hold)',
+                'message' => 'Pengiriman SHP-' . $year . '-001284 tertahan pemeriksaan bea cukai di Port of Los Angeles. Perkiraan keterlambatan melebihi 12 jam.',
+                'is_read' => false,
+                'related_type' => Shipment::class,
+                'related_id' => $s1->id,
+                'created_at' => $now->copy()->subMinutes(14),
+                'updated_at' => $now->copy()->subMinutes(14),
+            ]);
 
-        Notification::create([
-            'user_id' => $admin->id,
-            'type' => 'DELAY_WARNING',
-            'title' => 'High Delay Severity Warning',
-            'message' => 'Shipment SHP-' . $year . '-001284 estimated arrival pushed back by 15 hours due to customs inspection backlog.',
-            'is_read' => false,
-            'related_type' => Shipment::class,
-            'related_id' => $s1->id,
-            'created_at' => $now->copy()->subHours(2),
-            'updated_at' => $now->copy()->subHours(2),
-        ]);
+            Notification::create([
+                'user_id' => $staff->id,
+                'type' => 'DELAY_WARNING',
+                'title' => 'Peringatan Keterlambatan Tinggi',
+                'message' => 'Estimasi tiba pengiriman SHP-' . $year . '-001284 mundur 15 jam akibat antrean pemeriksaan bea cukai.',
+                'is_read' => false,
+                'related_type' => Shipment::class,
+                'related_id' => $s1->id,
+                'created_at' => $now->copy()->subHours(2),
+                'updated_at' => $now->copy()->subHours(2),
+            ]);
 
-        Notification::create([
-            'user_id' => $admin->id,
-            'type' => 'DELIVERY_COMPLETED',
-            'title' => 'Successful Delivery',
-            'message' => 'Shipment SHP-' . $year . '-001285 has safely arrived and discharged cargo at Port of Rotterdam (NLRTM).',
-            'is_read' => false,
-            'related_type' => Shipment::class,
-            'related_id' => $s2->id,
-            'created_at' => $now->copy()->subHours(5),
-            'updated_at' => $now->copy()->subHours(5),
-        ]);
+            Notification::create([
+                'user_id' => $staff->id,
+                'type' => 'DELIVERY_COMPLETED',
+                'title' => 'Pengiriman Selesai',
+                'message' => 'Pengiriman SHP-' . $year . '-001285 telah tiba dengan aman dan selesai bongkar muat di Port of Rotterdam (NLRTM).',
+                'is_read' => false,
+                'related_type' => Shipment::class,
+                'related_id' => $s2->id,
+                'created_at' => $now->copy()->subHours(5),
+                'updated_at' => $now->copy()->subHours(5),
+            ]);
 
-        Notification::create([
-            'user_id' => $admin->id,
-            'type' => 'WEATHER_WARNING',
-            'title' => 'Maritime Weather Advisory',
-            'message' => 'Rough sea swell advisory issued near English Channel lanes. Monitor vessels with pending arrivals.',
-            'is_read' => true,
-            'created_at' => $now->copy()->subHours(12),
-            'updated_at' => $now->copy()->subHours(12),
-        ]);
+            Notification::create([
+                'user_id' => $staff->id,
+                'type' => 'WEATHER_WARNING',
+                'title' => 'Info Cuaca Jalur Pelayaran',
+                'message' => 'Gelombang laut meningkat di sekitar Selat Inggris. Pantau kapal dengan jadwal kedatangan terdekat.',
+                'is_read' => true,
+                'created_at' => $now->copy()->subHours(12),
+                'updated_at' => $now->copy()->subHours(12),
+            ]);
+        }
 
         // -------------------------------------------------------------
         // AUDIT LOGS (Compliance activity trail)

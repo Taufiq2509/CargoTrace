@@ -128,7 +128,7 @@
                         <span id="weather-header-icon" class="flex h-7 w-7 items-center justify-center rounded-xl bg-cyan-100 text-cyan-800 text-sm font-bold">🌦️</span>
                         <div>
                             <h3 id="weather-header-title" class="font-bold text-xs text-slate-900 uppercase tracking-wider">Cuaca Pengiriman Dalam Perjalanan Antar-Negara</h3>
-                            <p id="weather-header-desc" class="text-[10px] text-slate-500">Telemetri meteorologi rute logistik: Asal Negara ➔ Dalam Perjalanan ➔ Tujuan Negara</p>
+                            <p id="weather-header-desc" class="text-[10px] text-slate-500">Pantauan cuaca rute pengiriman: Negara Asal ➔ Dalam Perjalanan ➔ Negara Tujuan</p>
                         </div>
                     </div>
                     <a href="/weather" class="text-[11px] font-bold text-cyan-700 hover:text-cyan-900 hover:underline shrink-0">
@@ -182,7 +182,7 @@
 
                 <!-- Advisory Banner -->
                 <div id="shipment-weather-advisory" class="rounded-xl bg-white p-2.5 border border-slate-100 text-[11px] text-slate-600 flex items-center justify-between">
-                    <span id="shipment-weather-summary">Memuat telemetri cuaca rute logistik kargo...</span>
+                    <span id="shipment-weather-summary">Memuat info cuaca rute pengiriman...</span>
                     <span id="shipment-weather-status-pill" class="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[9px] font-bold">RUTE AMAN</span>
                 </div>
             </div>
@@ -283,12 +283,12 @@
 
             <!-- Executive Brief -->
             <p id="ai-health-brief" class="text-xs text-slate-200 leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-white/5">
-                Mengevaluasi telemetri pergerakan kapal dan kestabilan rute maritim...
+                Memeriksa status perjalanan dan kondisi rute pengiriman...
             </p>
 
             <!-- Risk Factors or Green Points -->
             <div class="space-y-1.5 pt-1">
-                <span class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">Faktor Evaluasi AI:</span>
+                <span class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">Catatan Kondisi:</span>
                 <ul id="ai-health-factors" class="text-[11px] text-slate-300 space-y-1 list-disc list-inside">
                     <!-- Populated by JS -->
                 </ul>
@@ -623,7 +623,7 @@ function initMap(origin, destination, shipment) {
                         }
                     </div>
                     <div class="pt-0.5 text-right">
-                        <a href="/weather" class="text-[10px] text-cyan-600 font-bold hover:underline">Lihat Telemetri Cuaca ↗</a>
+                        <a href="/weather" class="text-[10px] text-cyan-600 font-bold hover:underline">Lihat Info Cuaca ↗</a>
                     </div>
                 </div>
             `);
@@ -667,7 +667,7 @@ function initMap(origin, destination, shipment) {
 
                     if (mode === 'AIR') {
                         if (transitCard) transitCard.className = 'rounded-xl bg-gradient-to-br from-purple-950 via-slate-900 to-indigo-950 text-white p-3 border border-purple-800 shadow-xs space-y-1 relative overflow-hidden transition-colors';
-                        if (transitTitle) transitTitle.innerHTML = '✈️ DALAM PENERBANGAN (KORIDOR UDARA FL350)';
+                        if (transitTitle) transitTitle.innerHTML = '✈️ DALAM PENERBANGAN (JALUR UDARA)';
                         if (transitBasin) transitBasin.textContent = tele.flight_corridor || 'Koridor Penerbangan Udara Trans-Kontinental';
                         if (transitTemp) transitTemp.textContent = `${sea.temperature_c ?? 24}°C`;
                         if (transitState) transitState.textContent = `Turbulensi: ${tele.turbulence_index === 'MODERATE' ? 'Sedang' : 'Smooth / Halus (Aman)'}`;
@@ -834,7 +834,7 @@ async function loadShipment() {
         <div class="flex justify-between py-1.5"><dt class="text-slate-500">Moda Transportasi</dt><dd>${modeDisplay}</dd></div>
         <div class="flex justify-between py-1.5"><dt class="text-slate-500">Kategori Kargo</dt><dd class="font-bold text-slate-800">${categoryDisplay}</dd></div>
         <div class="flex justify-between py-1.5"><dt class="text-slate-500">Armada / Kendaraan</dt><dd class="font-mono text-slate-900 font-semibold">${s.vehicle_identifier || '—'}</dd></div>
-        <div class="flex justify-between py-1.5"><dt class="text-slate-500">Carrier Mitra</dt><dd class="font-semibold text-slate-800">${s.carrier.name} (${s.carrier.code})</dd></div>
+        <div class="flex justify-between py-1.5"><dt class="text-slate-500">Jasa Angkut / Carrier</dt><dd class="font-semibold text-slate-800">${s.carrier.name} (${s.carrier.code})</dd></div>
         <div class="flex justify-between py-1.5"><dt class="text-slate-500">Cargo Type</dt><dd class="font-medium text-slate-800">${s.cargo_type}</dd></div>
         <div class="flex justify-between py-1.5"><dt class="text-slate-500">Total Weight</dt><dd class="text-slate-800">${s.weight_kg ? Number(s.weight_kg).toLocaleString() + ' kg' : '—'}</dd></div>
         <div class="flex justify-between py-1.5"><dt class="text-slate-500">Volume</dt><dd class="text-slate-800">${s.volume_cbm ? s.volume_cbm + ' CBM' : '—'}</dd></div>
@@ -847,11 +847,11 @@ async function loadShipment() {
     const aiBrief = document.getElementById('ai-health-brief');
     if (aiBrief) {
         if (mode === 'AIR') {
-            aiBrief.textContent = `Evaluasi AI terhadap penerbangan kargo ${s.shipment_number}: Telemetri penerbangan udara koridor FL350 termonitor stabil, kecepatan jelajah optimal, dan pengiriman semikonduktor/elektronik presisi berjalan sesuai target SLA.`;
+            aiBrief.textContent = `Penerbangan kargo ${s.shipment_number} terpantau lancar. Cuaca di jalur udara bersahabat dan pesawat melaju stabil sesuai jadwal.`;
         } else if (mode === 'ROAD') {
-            aiBrief.textContent = `Evaluasi AI terhadap pengiriman truk ${s.shipment_number}: Telemetri rute jalan raya dan jalan tol logistik terpantau lancar, aspal optimal, dan jadwal Just-In-Time (JIT) komponen otomotif terjaga.`;
+            aiBrief.textContent = `Pengiriman darat ${s.shipment_number} berjalan lancar. Kondisi jalan dan lalu lintas aman, diperkirakan tiba tepat waktu.`;
         } else {
-            aiBrief.textContent = `Evaluasi AI terhadap pelayaran kargo laut ${s.shipment_number}: Rute maritim samudra termonitor aman, kestabilan ombak samudra terkendali, dan jadwal pelayaran terjaga.`;
+            aiBrief.textContent = `Pelayaran kargo ${s.shipment_number} berjalan aman. Kondisi laut terkendali dan kapal berlayar sesuai jadwal.`;
         }
     }
 
@@ -895,11 +895,11 @@ async function loadShipment() {
             <div class="flex items-start gap-2.5">
                 <span class="text-base leading-none">⚠️</span>
                 <div>
-                    <strong class="font-bold">Peringatan Deviasi Jadwal (Delay Detected):</strong>
+                    <strong class="font-bold">Peringatan Keterlambatan Jadwal:</strong>
                     <p class="mt-0.5 leading-relaxed">
-                        Kargo ini terdeteksi mengalami keterlambatan estimasi kedatangan sebesar <strong>${delayHours} jam</strong>
-                        dengan status keparahan <strong class="uppercase font-mono">${s.delay_severity || 'HIGH'}</strong>.
-                        Mohon periksa riwayat event dan laporan exception operasional terkait.
+                        Kargo ini diperkirakan terlambat sekitar <strong>${delayHours} jam</strong> dari jadwal awal
+                        (tingkat: <strong class="uppercase font-mono">${s.delay_severity || 'HIGH'}</strong>).
+                        Silakan cek riwayat perjalanan dan catatan kendala di bawah.
                     </p>
                 </div>
             </div>

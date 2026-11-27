@@ -34,7 +34,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Carrier Mitra Logistik *
+                        Jasa Angkut / Carrier *
                     </label>
                     <select name="carrier_id" id="f-carrier" required
                             class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">

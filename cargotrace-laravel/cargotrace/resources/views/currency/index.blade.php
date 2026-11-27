@@ -41,8 +41,14 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <!-- USD / IDR -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">USD / IDR</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/id.png" alt="ID" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">USD / IDR</span>
+                </div>
                 <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">Rupiah</span>
             </div>
             <div class="mt-2 font-mono">
@@ -53,8 +59,14 @@
 
         <!-- EUR / USD -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">EUR / USD</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/eu.png" alt="EU" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">EUR / USD</span>
+                </div>
                 <span class="rounded bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold text-sky-700">Euro</span>
             </div>
             <div class="mt-2 font-mono">
@@ -65,8 +77,14 @@
 
         <!-- USD / SGD -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">USD / SGD</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/sg.png" alt="SG" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">USD / SGD</span>
+                </div>
                 <span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700">Singapore</span>
             </div>
             <div class="mt-2 font-mono">
@@ -77,8 +95,14 @@
 
         <!-- USD / CNY -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">USD / CNY</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/cn.png" alt="CN" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">USD / CNY</span>
+                </div>
                 <span class="rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">Yuan</span>
             </div>
             <div class="mt-2 font-mono">
@@ -89,8 +113,14 @@
 
         <!-- USD / GBP -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">USD / GBP</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/gb.png" alt="GB" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">USD / GBP</span>
+                </div>
                 <span class="rounded bg-purple-50 px-1.5 py-0.5 text-[9px] font-bold text-purple-700">British £</span>
             </div>
             <div class="mt-2 font-mono">
@@ -101,8 +131,14 @@
 
         <!-- USD / JPY -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">USD / JPY</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/jp.png" alt="JP" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">USD / JPY</span>
+                </div>
                 <span class="rounded bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-700">Yen</span>
             </div>
             <div class="mt-2 font-mono">
@@ -113,8 +149,14 @@
 
         <!-- USD / AED -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">USD / AED</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/ae.png" alt="AE" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">USD / AED</span>
+                </div>
                 <span class="rounded bg-teal-50 px-1.5 py-0.5 text-[9px] font-bold text-teal-700">Dubai Dirham</span>
             </div>
             <div class="mt-2 font-mono">
@@ -125,8 +167,14 @@
 
         <!-- AUD / USD -->
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">AUD / USD</span>
+            <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center -space-x-1">
+                        <img src="https://flagcdn.com/w40/au.png" alt="AU" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                        <img src="https://flagcdn.com/w40/us.png" alt="US" class="w-5 h-3.5 rounded-[2px] object-cover ring-1 ring-white shadow-2xs">
+                    </span>
+                    <span class="text-xs font-bold text-slate-700">AUD / USD</span>
+                </div>
                 <span class="rounded bg-cyan-50 px-1.5 py-0.5 text-[9px] font-bold text-cyan-700">Australian $</span>
             </div>
             <div class="mt-2 font-mono">
@@ -186,16 +234,22 @@
 
                 <!-- Quick Presets -->
                 <div class="space-y-1.5 pt-1">
-                    <span class="text-[11px] font-semibold text-slate-400 block">Preset Biaya Kontainer Standar:</span>
+                    <span class="text-[11px] font-semibold text-slate-400 block">Preset Tarif Kargo Multi-Moda (Laut, Udara, Darat):</span>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="setPreset(2450, 'USD')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors">
-                            📦 20ft Box ($2,450)
+                        <button type="button" onclick="setPreset(2450, 'USD')" class="rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200/70 px-2.5 py-1 text-[11px] font-semibold text-sky-800 transition-colors cursor-pointer">
+                            🚢 20ft Sea Box ($2,450)
                         </button>
-                        <button type="button" onclick="setPreset(4100, 'USD')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors">
+                        <button type="button" onclick="setPreset(4100, 'USD')" class="rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200/70 px-2.5 py-1 text-[11px] font-semibold text-sky-800 transition-colors cursor-pointer">
                             🚢 40ft High Cube ($4,100)
                         </button>
-                        <button type="button" onclick="setPreset(5800, 'USD')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors">
-                            ❄️ Reefer Cold ($5,800)
+                        <button type="button" onclick="setPreset(3250, 'USD')" class="rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200/70 px-2.5 py-1 text-[11px] font-semibold text-purple-800 transition-colors cursor-pointer">
+                            ✈️ Air Cargo 500kg ($3,250)
+                        </button>
+                        <button type="button" onclick="setPreset(1450, 'USD')" class="rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200/70 px-2.5 py-1 text-[11px] font-semibold text-amber-800 transition-colors cursor-pointer">
+                            🚛 Truk FTL Darat ($1,450)
+                        </button>
+                        <button type="button" onclick="setPreset(5800, 'USD')" class="rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors cursor-pointer">
+                            ⚡ EV Battery / Reefer ($5,800)
                         </button>
                     </div>
                 </div>
@@ -214,8 +268,8 @@
             <div>
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                     <div>
-                        <h3 class="font-bold text-slate-900 text-sm">Standar Biaya Logistik Maritim Dunia</h3>
-                        <p class="text-[11px] text-slate-400">Benchmark estimasi tarif kontainer internasional dalam berbagai mata uang</p>
+                        <h3 class="font-bold text-slate-900 text-sm">Standar Biaya Logistik Multi-Moda Dunia</h3>
+                        <p class="text-[11px] text-slate-400">Benchmark estimasi tarif kargo Kapal Laut, Pesawat Udara, dan Truk Darat dalam berbagai mata uang</p>
                     </div>
                     <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">Q4 2026 Index</span>
                 </div>
@@ -224,41 +278,48 @@
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr class="border-b border-slate-100 text-slate-400 font-semibold uppercase text-[10px]">
-                                <th class="py-2.5 px-3">Tipe Muatan / Kontainer</th>
-                                <th class="py-2.5 px-3">USD ($)</th>
-                                <th class="py-2.5 px-3">IDR (Rupiah)</th>
-                                <th class="py-2.5 px-3">EUR (€)</th>
-                                <th class="py-2.5 px-3">SGD (S$)</th>
+                                <th class="py-2.5 px-3">Moda &amp; Tipe Muatan</th>
+                                <th class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5"><img src="https://flagcdn.com/w40/us.png" alt="US" class="w-4 h-3 rounded-[2px] object-cover">USD ($)</span></th>
+                                <th class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5"><img src="https://flagcdn.com/w40/id.png" alt="ID" class="w-4 h-3 rounded-[2px] object-cover">IDR (Rupiah)</span></th>
+                                <th class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5"><img src="https://flagcdn.com/w40/eu.png" alt="EU" class="w-4 h-3 rounded-[2px] object-cover">EUR (€)</span></th>
+                                <th class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5"><img src="https://flagcdn.com/w40/sg.png" alt="SG" class="w-4 h-3 rounded-[2px] object-cover">SGD (S$)</span></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
                             <tr class="hover:bg-slate-50/60">
-                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">20ft Dry Cargo Box (TEU)</td>
+                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">🚢 20ft Dry Cargo Box (Kapal Laut)</td>
                                 <td class="py-3 px-3 font-bold text-slate-900">$2,450.00</td>
                                 <td class="py-3 px-3 font-bold text-emerald-600" id="bm-20ft-idr">Rp 44.430.750</td>
                                 <td class="py-3 px-3" id="bm-20ft-eur">€ 2,265.00</td>
                                 <td class="py-3 px-3" id="bm-20ft-sgd">S$ 3,287.40</td>
                             </tr>
                             <tr class="hover:bg-slate-50/60">
-                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">40ft High Cube Container (FEU)</td>
+                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">🚢 40ft High Cube Container (Kapal Laut)</td>
                                 <td class="py-3 px-3 font-bold text-slate-900">$4,100.00</td>
                                 <td class="py-3 px-3 font-bold text-emerald-600" id="bm-40ft-idr">Rp 74.353.500</td>
                                 <td class="py-3 px-3" id="bm-40ft-eur">€ 3,790.45</td>
                                 <td class="py-3 px-3" id="bm-40ft-sgd">S$ 5,501.38</td>
                             </tr>
+                            <tr class="hover:bg-purple-50/30">
+                                <td class="py-3 px-3 font-sans font-semibold text-purple-900">✈️ Air Freight Express 500kg (Pesawat Kargo)</td>
+                                <td class="py-3 px-3 font-bold text-slate-900">$3,250.00</td>
+                                <td class="py-3 px-3 font-bold text-emerald-600" id="bm-air-idr">Rp 58.938.750</td>
+                                <td class="py-3 px-3" id="bm-air-eur">€ 3,004.63</td>
+                                <td class="py-3 px-3" id="bm-air-sgd">S$ 4,360.85</td>
+                            </tr>
+                            <tr class="hover:bg-amber-50/30">
+                                <td class="py-3 px-3 font-sans font-semibold text-amber-900">🚛 Highway FTL Wingbox Truck (Truk Darat)</td>
+                                <td class="py-3 px-3 font-bold text-slate-900">$1,450.00</td>
+                                <td class="py-3 px-3 font-bold text-emerald-600" id="bm-road-idr">Rp 26.295.750</td>
+                                <td class="py-3 px-3" id="bm-road-eur">€ 1,340.53</td>
+                                <td class="py-3 px-3" id="bm-road-sgd">S$ 1,945.61</td>
+                            </tr>
                             <tr class="hover:bg-slate-50/60">
-                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">40ft Reefer Refrigerated Cargo</td>
+                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">⚡ EV Battery Hazmat / Reefer Suhu Stabil</td>
                                 <td class="py-3 px-3 font-bold text-slate-900">$5,800.00</td>
                                 <td class="py-3 px-3 font-bold text-emerald-600" id="bm-reefer-idr">Rp 105.183.000</td>
                                 <td class="py-3 px-3" id="bm-reefer-eur">€ 5,362.10</td>
                                 <td class="py-3 px-3" id="bm-reefer-sgd">S$ 7,782.44</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/60">
-                                <td class="py-3 px-3 font-sans font-semibold text-slate-800">LCL Consolidated Pallet (< 3 CBM)</td>
-                                <td class="py-3 px-3 font-bold text-slate-900">$650.00</td>
-                                <td class="py-3 px-3 font-bold text-emerald-600" id="bm-lcl-idr">Rp 11.787.750</td>
-                                <td class="py-3 px-3" id="bm-lcl-eur">€ 600.90</td>
-                                <td class="py-3 px-3" id="bm-lcl-sgd">S$ 872.17</td>
                             </tr>
                         </tbody>
                     </table>
@@ -340,13 +401,17 @@ function renderForexUI() {
     document.getElementById('bm-40ft-eur').textContent = `€ ${(4100 * liveRates.EUR).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
     document.getElementById('bm-40ft-sgd').textContent = `S$ ${(4100 * liveRates.SGD).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
+    document.getElementById('bm-air-idr').textContent = `Rp ${Math.round(3250 * liveRates.IDR).toLocaleString('id-ID')}`;
+    document.getElementById('bm-air-eur').textContent = `€ ${(3250 * liveRates.EUR).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    document.getElementById('bm-air-sgd').textContent = `S$ ${(3250 * liveRates.SGD).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+    document.getElementById('bm-road-idr').textContent = `Rp ${Math.round(1450 * liveRates.IDR).toLocaleString('id-ID')}`;
+    document.getElementById('bm-road-eur').textContent = `€ ${(1450 * liveRates.EUR).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    document.getElementById('bm-road-sgd').textContent = `S$ ${(1450 * liveRates.SGD).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
     document.getElementById('bm-reefer-idr').textContent = `Rp ${Math.round(5800 * liveRates.IDR).toLocaleString('id-ID')}`;
     document.getElementById('bm-reefer-eur').textContent = `€ ${(5800 * liveRates.EUR).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
     document.getElementById('bm-reefer-sgd').textContent = `S$ ${(5800 * liveRates.SGD).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-
-    document.getElementById('bm-lcl-idr').textContent = `Rp ${Math.round(650 * liveRates.IDR).toLocaleString('id-ID')}`;
-    document.getElementById('bm-lcl-eur').textContent = `€ ${(650 * liveRates.EUR).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-    document.getElementById('bm-lcl-sgd').textContent = `S$ ${(650 * liveRates.SGD).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
     calculateResult();
 }

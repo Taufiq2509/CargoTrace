@@ -44,7 +44,7 @@
                     </span>
                 </div>
                 <p class="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
-                    Monitoring eskalasi selat strategis dunia (*choke points*), sanksi perdagangan lintas batas, konflik maritim Laut Merah & Hormuz, serta kedaulatan laut yurisdiksi Indonesia (ALKI & Natuna Utara) dengan dukungan analisis kecerdasan buatan (*CargoTrace AI*).
+                    Pantauan berita terkini seputar jalur pelayaran strategis dunia, kebijakan tarif &amp; perdagangan lintas negara, situasi Laut Merah dan Selat Hormuz, hingga perairan Indonesia (ALKI &amp; Natuna Utara) yang dilengkapi ringkasan analisis CargoTrace AI.
                 </p>
             </div>
         </div>

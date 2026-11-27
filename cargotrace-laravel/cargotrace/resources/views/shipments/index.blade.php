@@ -76,7 +76,7 @@
 
         <!-- Carrier Filter -->
         <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Carrier Mitra</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Jasa Angkut / Carrier</label>
             <select id="f-carrier" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-cyan-500 focus:outline-none">
                 <option value="">Semua Carrier</option>
             </select>
