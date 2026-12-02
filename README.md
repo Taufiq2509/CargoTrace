@@ -15,6 +15,7 @@ Developed as a Capstone Portfolio Software Engineering Project for **Web Program
 ## Table of Contents
 1. [Problem & Solution](#1-problem--solution)
 2. [Key System Features](#2-key-system-features)
+   - [Application Screenshots (All Features)](#-application-screenshots)
 3. [System Architecture](#3-system-architecture)
 4. [Entity Relationship Diagram (ERD) & Data Dictionary](#4-entity-relationship-diagram-erd--data-dictionary)
 5. [User Roles & Permissions (RBAC)](#5-user-roles--permissions-rbac)
@@ -54,6 +55,46 @@ International container logistics involves disparate systems, manual communicati
 | **Audit Log Trail** | Immutable log recording actor IDs, IP addresses, entity models, before/after JSON states, and timestamps. |
 | **Notifications Hub** | Real-time in-app alert badges, unread filtering, and one-click bulk read status. |
 | **Forex & Maritime News** | Live foreign exchange rate conversion for multi-currency freight pricing and maritime logistics news feeds. |
+
+### <a id="application-screenshots"></a> Application Screenshots
+
+#### Authentication & Dashboard Analitik
+| Login (Glassmorphism Multi-Modal Hero) | Register (Customer Onboarding) |
+|---|---|
+| ![Login Page](./docs/screenshots/01_login.png) | ![Register Page](./docs/screenshots/02_register.png) |
+
+**Dashboard Utama (KPI, Chart.js & Live Multi-Modal Fleet Network)**
+![Dashboard Overview](./docs/screenshots/03_dashboard.png)
+
+#### Multi-Modal Shipments & Live Global Tracking
+| Shipment Management (Server-Side Filter) | Create New Shipment (Multi-Modal & Manifest) |
+|---|---|
+| ![Shipments List](./docs/screenshots/04_shipments.png) | ![Create Shipment](./docs/screenshots/06_shipment_create.png) |
+
+| Shipment Detail (Route Map, Weather & AI Copilot) | Live Multi-Modal Global Tracking Map (Sea, Air, Road) |
+|---|---|
+| ![Shipment Detail](./docs/screenshots/05_shipment_detail.png) | ![Live Tracking Map](./docs/screenshots/07_tracking_map.png) |
+
+#### Operations, Master Data & Governance (RBAC)
+| Exceptions & AI Resolution Copilot | Multi-Modal Carriers & 100+ Global Hubs |
+|---|---|
+| ![Exceptions Management](./docs/screenshots/08_exceptions.png) | ![Carriers and Locations](./docs/screenshots/09_carriers_locations.png) |
+
+| User Management & SLA Config (RBAC) | Reports & 7-Day ETA Delay Forecasting |
+|---|---|
+| ![Users and Config](./docs/screenshots/10_users_rbac.png) | ![Reports and Forecasting](./docs/screenshots/11_reports_forecast.png) |
+
+| In-App Notifications Hub | Immutable Audit Logs & Activity Trail |
+|---|---|
+| ![Notifications](./docs/screenshots/12_notifications.png) | ![Audit Logs](./docs/screenshots/13_audit_logs.png) |
+
+#### Real-Time Global Intelligence (Weather, Forex & World News)
+| Multi-Modal Weather (60 Ports, 20 Airports, 18 Hubs) | Real-Time Currency & Multi-Modal Freight Forex |
+|---|---|
+| ![Weather Intelligence](./docs/screenshots/14_weather.png) | ![Currency and Forex](./docs/screenshots/15_currency_forex.png) |
+
+**World News & AI Geopolitical Risk Analyzer**
+![World News and Geopolitical AI](./docs/screenshots/16_world_news.png)
 
 ---
 
