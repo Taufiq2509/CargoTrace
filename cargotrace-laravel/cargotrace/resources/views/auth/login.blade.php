@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk — CargoTrace | Logistik Komponen Otomotif & Elektronik</title>
+    <title>Masuk — CargoTrace | Global Multi-Modal Logistics Tracking</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230284C7'><path d='M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1'/><path d='M4 17 2 11h20l-2 6'/><path d='M6 11V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6'/><path d='M10 8h4'/></svg>">
     <!-- Fonts -->
@@ -42,15 +42,15 @@
 
             <!-- Main Title -->
             <h1 class="text-3xl sm:text-4xl xl:text-[46px] font-black tracking-tight text-white leading-[1.12] drop-shadow-md">
-                Sistem Pelacakan Kargo<br>
+                Platform Pelacakan Kargo<br>
                 <span class="bg-gradient-to-r from-sky-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">
-                    Komponen Otomotif &amp; Elektronik
+                    Global &amp; Multi-Moda
                 </span>
             </h1>
 
             <!-- Description -->
             <p class="text-xs sm:text-sm xl:text-base text-slate-200/95 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal drop-shadow">
-                Visibilitas rantai pasok global <em class="not-italic font-semibold text-white">real-time</em> untuk pengiriman <strong class="text-sky-200">Powertrain, Semikonduktor, Baterai EV, &amp; Sensor Presisi</strong> melalui jalur laut, udara, dan darat.
+                Visibilitas pengiriman global <em class="not-italic font-semibold text-white">real-time</em> melalui jalur <strong class="text-sky-200">Laut, Udara, Darat, &amp; Multi-Moda</strong> yang terintegrasi dengan cuaca rute, kurs valas, berita maritim, dan analitik AI.
             </p>
 
             <!-- 3 Multi-Modal Mode Cards -->
@@ -101,7 +101,7 @@
                 </span>
                 <div>
                     <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#0B1727] leading-tight">CargoTrace</h2>
-                    <p class="text-[11px] font-semibold text-sky-700">Komponen Otomotif &amp; Elektronik</p>
+                    <p class="text-[11px] font-semibold text-sky-700">Global Shipment Visibility Platform</p>
                 </div>
             </div>
 
