@@ -8,6 +8,8 @@ use App\Models\Location;
 use App\Models\Notification;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
+use App\Models\ShipmentItem;
+use App\Models\TrackingEvent;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Carbon\Carbon;
@@ -412,6 +414,107 @@ class ShipmentSeeder extends Seeder
                 'created_at' => $audit['created_at'],
                 'updated_at' => $audit['created_at'],
             ]);
+        }
+
+        // -------------------------------------------------------------
+        // TRACKING EVENTS & SHIPMENT ITEMS (Chronological timeline & manifests)
+        // -------------------------------------------------------------
+        $operator = User::where('role', 'operator')->first() ?? $admin;
+        $allShipments = Shipment::with(['origin', 'destination', 'exceptions'])->get();
+        foreach ($allShipments as $shp) {
+            ShipmentItem::create([
+                'shipment_id' => $shp->id,
+                'item_name' => $shp->cargo_type,
+                'quantity' => rand(2, 24),
+                'weight_kg' => $shp->weight_kg,
+                'description' => 'Standard containerized cargo manifest item.',
+            ]);
+
+            $t0 = $shp->expected_departure ? $shp->expected_departure->copy()->subHours(12) : $now->copy()->subDays(5);
+            TrackingEvent::create([
+                'shipment_id' => $shp->id,
+                'status' => Shipment::STATUS_CREATED,
+                'event_time' => $t0,
+                'location_id' => $shp->origin_location_id,
+                'latitude' => $shp->origin?->latitude,
+                'longitude' => $shp->origin?->longitude,
+                'description' => 'Shipment order registered at ' . ($shp->origin?->name ?? 'Origin Hub') . '.',
+                'is_exception' => false,
+                'created_by' => $operator->id,
+            ]);
+
+            if (in_array($shp->current_status, [Shipment::STATUS_BOOKED, Shipment::STATUS_PICKED_UP, Shipment::STATUS_IN_TRANSIT, Shipment::STATUS_DELIVERED], true)) {
+                TrackingEvent::create([
+                    'shipment_id' => $shp->id,
+                    'status' => Shipment::STATUS_BOOKED,
+                    'event_time' => $t0->copy()->addHours(4),
+                    'location_id' => $shp->origin_location_id,
+                    'latitude' => $shp->origin?->latitude,
+                    'longitude' => $shp->origin?->longitude,
+                    'description' => 'Carrier space confirmed & manifest cleared for departure.',
+                    'is_exception' => false,
+                    'created_by' => $operator->id,
+                ]);
+            }
+
+            if (in_array($shp->current_status, [Shipment::STATUS_IN_TRANSIT, Shipment::STATUS_DELIVERED], true)) {
+                $depTime = $shp->expected_departure ? $shp->expected_departure->copy() : $t0->copy()->addHours(12);
+                TrackingEvent::create([
+                    'shipment_id' => $shp->id,
+                    'status' => Shipment::STATUS_PICKED_UP,
+                    'event_time' => $depTime->copy()->subHours(2),
+                    'location_id' => $shp->origin_location_id,
+                    'latitude' => $shp->origin?->latitude,
+                    'longitude' => $shp->origin?->longitude,
+                    'description' => 'Cargo picked up and loaded at ' . ($shp->origin?->city ?? 'Origin') . '.',
+                    'is_exception' => false,
+                    'created_by' => $operator->id,
+                ]);
+
+                $midLat = ($shp->origin && $shp->destination) ? (((float) $shp->origin->latitude + (float) $shp->destination->latitude) / 2.0) : null;
+                $midLng = ($shp->origin && $shp->destination) ? (((float) $shp->origin->longitude + (float) $shp->destination->longitude) / 2.0) : null;
+                TrackingEvent::create([
+                    'shipment_id' => $shp->id,
+                    'status' => Shipment::STATUS_IN_TRANSIT,
+                    'event_time' => $depTime->copy()->addHours(18),
+                    'location_id' => null,
+                    'latitude' => $midLat,
+                    'longitude' => $midLng,
+                    'description' => 'En route along active ' . ($shp->transport_mode ?? 'SEA') . ' corridor toward ' . ($shp->destination?->city ?? 'Destination') . '.',
+                    'is_exception' => false,
+                    'created_by' => $operator->id,
+                ]);
+
+                if ($shp->is_delayed || $shp->exceptions->isNotEmpty()) {
+                    $ex = $shp->exceptions->first();
+                    TrackingEvent::create([
+                        'shipment_id' => $shp->id,
+                        'status' => Shipment::STATUS_IN_TRANSIT,
+                        'event_time' => $depTime->copy()->addHours(30),
+                        'location_id' => null,
+                        'latitude' => $midLat !== null ? ($midLat + 0.35) : null,
+                        'longitude' => $midLng !== null ? ($midLng + 0.45) : null,
+                        'description' => $ex ? ('Disruption alert (' . $ex->type . '): ' . $ex->description) : 'Schedule delay detected; ETA recalculated.',
+                        'is_exception' => true,
+                        'created_by' => $operator->id,
+                    ]);
+                }
+            }
+
+            if ($shp->current_status === Shipment::STATUS_DELIVERED) {
+                $arrTime = $shp->estimated_arrival ? $shp->estimated_arrival->copy() : ($shp->expected_arrival ? $shp->expected_arrival->copy() : $now->copy()->subDays(1));
+                TrackingEvent::create([
+                    'shipment_id' => $shp->id,
+                    'status' => Shipment::STATUS_DELIVERED,
+                    'event_time' => $arrTime,
+                    'location_id' => $shp->destination_location_id,
+                    'latitude' => $shp->destination?->latitude,
+                    'longitude' => $shp->destination?->longitude,
+                    'description' => 'Delivered and discharged at ' . ($shp->destination?->name ?? 'Destination Hub') . '.',
+                    'is_exception' => false,
+                    'created_by' => $operator->id,
+                ]);
+            }
         }
     }
 }

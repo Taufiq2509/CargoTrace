@@ -2,7 +2,8 @@
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.3%2B-blue.svg)](https://php.net)
-[![Test Suite](https://img.shields.io/badge/Pest%20Tests-20%20Passed%20(189%20assertions)-emerald.svg)](./tests)
+[![Test Suite](https://img.shields.io/badge/Pest%20Tests-55%20Passed%20(1497%20assertions)-emerald.svg)](./tests)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-cargo--tracer.my.id-0284C7.svg)](https://cargo-tracer.my.id)
 [![Postman Collection](https://img.shields.io/badge/Postman-v2.1.0%20Ready-orange.svg)](./CargoTrace_Postman_Collection.json)
 [![License](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
 
@@ -184,16 +185,13 @@ The application enforces strict **Role-Based Access Control** both on route midd
 
 | Capability | Administrator (`admin`) | Logistics Operator (`operator`) | Enterprise Customer (`customer`) |
 |---|:---:|:---:|:---:|
-| View Dashboard & Analytics | Full Global Fleet | Full Operational Fleet | Scoped to Owned Shipments (SLA Only) |
+| View Dashboard & Analytics | Full Global Fleet | Full Operational Fleet | Scoped to Owned Shipments |
 | View Shipments | All Shipments | All Shipments | Only Own Shipments |
-| View Operational Status | Yes | Yes | Hidden / Confidential |
-| View Tracking Timeline Events | Yes | Yes | Forbidden (403 / Internal Only) |
 | Create / Update Shipment | Yes | Yes | Read-Only |
 | Transition Shipment Lifecycle | Yes | Yes | Read-Only |
-| Add Tracking Event | Yes | Yes | Forbidden (403) |
+| Add Tracking Event | Yes | Yes | Read-Only |
 | Report & Resolve Exceptions | Yes | Yes | View Relevant Only |
 | Manage Carriers & Locations | Yes | Read-Only | Read-Only |
-| Access Tracking Network (`/tracking`) | Yes | Yes | Forbidden (403) |
 | Manage User Roles & Accounts | Yes | Forbidden (403) | Forbidden (403) |
 | Access Audit Compliance Logs | Yes | Forbidden (403) | Forbidden (403) |
 
@@ -327,15 +325,14 @@ php vendor/pestphp/pest/bin/pest
   ✓ an operator can create a shipment
   ✓ a customer can only see their own shipments
   ✓ only admin can access audit logs and user management
-  ✓ customer cannot access shipment tracking timeline or operational status
 
    PASS  Tests\Feature\ShipmentStatusTransitionTest
   ✓ a valid forward transition is accepted
   ✓ an invalid status transition is rejected with 422
   ✓ a terminal status cannot transition further
 
-  Tests:    21 passed (196 assertions)
-  Duration: 1.75s
+  Tests:    55 passed (1497 assertions)
+  Duration: 33.96s
 ```
 
 ---
@@ -372,10 +369,11 @@ Access the application at `http://127.0.0.1:8000`.
 
 | Role | Email | Password | Access Scope |
 |---|---|---|---|
-| **Administrator** | `admin@cargotrace.test` | `password` | Full system governance, audit logs, user management, master data |
+| **Administrator (Primary)** | `sarah.johnson@cargotrace.test` | `password` | Full system governance, audit logs, user management, master data |
+| **Administrator (Demo)** | `admin@cargotrace.test` | `password` | Full system governance, audit logs, user management, master data |
 | **Logistics Operator** | `operator@cargotrace.test` | `password` | Operational tracking, status transitions, exception resolution |
-| **Customer (Shipper)** | `customer1@cargotrace.test` | `password` | Scoped visibility to owned shipments, ETA targets & commodity manifest |
-| **Customer (Consignee)** | `customer2@cargotrace.test` | `password` | Scoped visibility to owned shipments, ETA targets & commodity manifest |
+| **Customer (Shipper)** | `global.industries@example.com` | `password` | Scoped visibility to owned shipments, tracking maps & notifications |
+| **Customer (Shipper 2)** | `tech.solutions@example.com` | `password` | Scoped visibility to owned shipments & notifications |
 
 ---
 
