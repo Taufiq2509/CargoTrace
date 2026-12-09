@@ -3,7 +3,6 @@
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.3%2B-blue.svg)](https://php.net)
 [![Test Suite](https://img.shields.io/badge/Pest%20Tests-55%20Passed%20(1497%20assertions)-emerald.svg)](./tests)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-cargo--tracer.my.id-0284C7.svg)](https://cargo-tracer.my.id)
 [![Postman Collection](https://img.shields.io/badge/Postman-v2.1.0%20Ready-orange.svg)](./CargoTrace_Postman_Collection.json)
 [![License](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
 
@@ -337,11 +336,11 @@ php vendor/pestphp/pest/bin/pest
 
 ### Project Verification Checklist & Final Assessment (20 Points)
 
-Verification was conducted directly against the **Live Hosting (`https://cargo-tracer.my.id`)**, **GitHub Repository (`Taufiq2509/CargoTrace`)**, and **Local Test & Migration Suite**. Each inspection item carries **5 points**, with the final score automatically summed across all stages (**20 × 5 = 100**).
+Verification was conducted directly against the **Live Production Deployment**, **GitHub Repository (`Taufiq2509/CargoTrace`)**, and **Local Test & Migration Suite**. Each inspection item carries **5 points**, with the final score automatically summed across all stages (**20 × 5 = 100**).
 
 | No | Inspection Item | Category / Stage | Evidence, File / Endpoint & Verification Result | Status | Score |
 |---|---|---|---|---|---|
-| 1 | Application accessible via live URL | Product & deployment | `/`, `/login`, `/register`, `/dashboard` on `https://cargo-tracer.my.id` all return **HTTP 200**. | Pass | 5 / 5 |
+| 1 | Application accessible via live URL | Product & deployment | `/`, `/login`, `/register`, `/dashboard` on the live deployment all return **HTTP 200**. | Pass | 5 / 5 |
 | 2 | Demo accounts available and can log in | Product & deployment | `POST /api/login` for `admin@cargotrace.test`, `sarah.johnson@cargotrace.test`, `operator@cargotrace.test`, and `global.industries@example.com` all return **HTTP 200** + Sanctum token. | Pass | 5 / 5 |
 | 3 | Admin / Operator / Customer roles testable | Functionality & security | `admin`, `operator`, and `customer` roles active; `/api/users` & `/api/audit-logs` return **200** for Admin and **403** for Customer. | Pass | 5 / 5 |
 | 4 | Customer only sees owned shipments | Authorization | Customer `global.industries@example.com` only retrieves its `21` owned shipments (`foreign_in_list=0`); accessing another customer's shipment (`#514`) returns **HTTP 403**. | Pass | 5 / 5 |
