@@ -1,26 +1,24 @@
 <p align="center">
-  <a href="https://github.com/Taufiq2509/CargoTrace" target="_blank">
-    <img src="./docs/cargotrace-logo.svg" width="380" alt="CargoTrace Logo">
-  </a>
+  <img src="./docs/cargotrace-banner.svg" width="420" alt="CargoTrace Logo">
 </p>
 
 <p align="center">
-  <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Version"></a>
-  <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP Version"></a>
-  <a href="./tests"><img src="https://img.shields.io/badge/Pest%20Tests-55%20Passed%20(1497%20assertions)-10B981?style=flat-square" alt="Test Suite"></a>
-  <a href="./CargoTrace_Postman_Collection.json"><img src="https://img.shields.io/badge/Postman-v2.1.0%20Ready-FF6C37?style=flat-square&logo=postman&logoColor=white" alt="Postman Collection"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square" alt="License"></a>
+  <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12.x-red.svg" alt="Laravel Version"></a>
+  <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.3%2B-blue.svg" alt="PHP Version"></a>
+  <a href="./tests"><img src="https://img.shields.io/badge/Pest%20Tests-55%20Passed%20(1497%20assertions)-emerald.svg" alt="Test Suite"></a>
+  <a href="./CargoTrace_Postman_Collection.json"><img src="https://img.shields.io/badge/Postman-v2.1.0%20Ready-orange.svg" alt="Postman Collection"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-gray.svg" alt="License"></a>
 </p>
 
 ## About CargoTrace
 
-CargoTrace is an enterprise-grade **Global Shipment Visibility & Multi-Modal Logistics Tracking Platform** engineered for ocean carriers, air freight, highway haulage, logistics operators, and enterprise shippers. Built with Laravel 12, it centralizes supply chain visibility through:
+CargoTrace is a global shipment visibility and multi-modal logistics tracking platform built with Laravel 12. It centralizes end-to-end cargo monitoring across sea, air, and road corridors with clean architecture, deterministic delay alerts, and real-time operational intelligence:
 
-- Multi-modal shipment lifecycle tracking (`SEA`, `AIR`, `ROAD`, and `MULTI_MODAL`).
-- Interactive Leaflet.js & OpenStreetMap global seaport, airport, and trucking hub routing.
-- Deterministic ETA & delay threshold engine (`12-hour` SLA with `LOW` / `MEDIUM` / `HIGH` severity).
-- Real-time weather telemetry, live currency forex calculator, maritime geopolitical news, and AI Copilot analysis.
-- Role-based access control (`Admin`, `Operator`, `Customer`), immutable audit logs, and 30 Sanctum-secured REST API endpoints.
+- [Multi-modal shipment lifecycle tracking](#2-key-system-features) across Ocean Freight, Air Cargo, and Highway Haul.
+- [Interactive global route mapping](#application-screenshots) powered by Leaflet.js & OpenStreetMap (105 hubs).
+- [Role-based access control (RBAC)](#5-user-roles--permissions-rbac) via Laravel Sanctum (`admin`, `operator`, `customer`).
+- [Deterministic ETA & delay classification engine](#6-deterministic-eta--delay-engine) with 12-hour threshold and exception SOP copilot.
+- [Real-time weather, currency forex, and maritime intelligence APIs](#7-external-services--api-integrations).
 
 Developed as a Capstone Portfolio Software Engineering Project for **Web Programming 2 — UAS Final Project**.
 
