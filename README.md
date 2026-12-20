@@ -1,12 +1,26 @@
-# CargoTrace — Global Shipment Visibility & Tracking Platform
+<p align="center">
+  <a href="https://github.com/Taufiq2509/CargoTrace" target="_blank">
+    <img src="./docs/cargotrace-logo.svg" width="380" alt="CargoTrace Logo">
+  </a>
+</p>
 
-[![Laravel Version](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com)
-[![PHP Version](https://img.shields.io/badge/PHP-8.3%2B-blue.svg)](https://php.net)
-[![Test Suite](https://img.shields.io/badge/Pest%20Tests-55%20Passed%20(1497%20assertions)-emerald.svg)](./tests)
-[![Postman Collection](https://img.shields.io/badge/Postman-v2.1.0%20Ready-orange.svg)](./CargoTrace_Postman_Collection.json)
-[![License](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
+<p align="center">
+  <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Version"></a>
+  <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP Version"></a>
+  <a href="./tests"><img src="https://img.shields.io/badge/Pest%20Tests-55%20Passed%20(1497%20assertions)-10B981?style=flat-square" alt="Test Suite"></a>
+  <a href="./CargoTrace_Postman_Collection.json"><img src="https://img.shields.io/badge/Postman-v2.1.0%20Ready-FF6C37?style=flat-square&logo=postman&logoColor=white" alt="Postman Collection"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square" alt="License"></a>
+</p>
 
-CargoTrace is an enterprise-grade maritime freight tracking and shipment visibility platform engineered for ocean carriers, logistics operators, port authorities, and enterprise shippers. It addresses international cargo opacity by centralizing end-to-end supply chain lifecycles, global seaport routing, deterministic ETA deviation alerts, disruption exception handling, and real-time open-source maritime intelligence.
+## About CargoTrace
+
+CargoTrace is an enterprise-grade **Global Shipment Visibility & Multi-Modal Logistics Tracking Platform** engineered for ocean carriers, air freight, highway haulage, logistics operators, and enterprise shippers. Built with Laravel 12, it centralizes supply chain visibility through:
+
+- Multi-modal shipment lifecycle tracking (`SEA`, `AIR`, `ROAD`, and `MULTI_MODAL`).
+- Interactive Leaflet.js & OpenStreetMap global seaport, airport, and trucking hub routing.
+- Deterministic ETA & delay threshold engine (`12-hour` SLA with `LOW` / `MEDIUM` / `HIGH` severity).
+- Real-time weather telemetry, live currency forex calculator, maritime geopolitical news, and AI Copilot analysis.
+- Role-based access control (`Admin`, `Operator`, `Customer`), immutable audit logs, and 30 Sanctum-secured REST API endpoints.
 
 Developed as a Capstone Portfolio Software Engineering Project for **Web Programming 2 — UAS Final Project**.
 
